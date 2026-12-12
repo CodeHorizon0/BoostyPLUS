@@ -1,0 +1,287 @@
+"use strict";
+
+function isMessagesPage() {
+  return BoostyChat.messages(location.pathname);
+}
+
+function activatePageEmotes() {
+  const post = '[class*="Post-scss--module_root_"]';
+  const dialogueText = '[class*="DialogueMessageWrapper-scss--module_content_"],' +
+    '[id^="message:"] [class*="BlockRenderer-scss--module_markup_"]:not([class*="DialogueMessageWrapper-scss--module_content_"] *)';
+  const dialogueHeader = '[class*="DialogueChatMate-scss--module_root_"],[class*="DialogueHeader"],[class*="DialogHeader"]';
+  const authorArea = '[class*="AboutAuthor"],' + dialogueHeader;
+  const chat = '[class*="Chat-scss--module_root_"]';
+  const commentRoot = '[class*="CommentView-scss--module_root_"]';
+  const profile = ['[class*="AboutAuthor-scss--module_content"]',
+    '[class*="SubscriptionLevelsItem-scss--module_description_"]',
+    '[class*="TargetItemCommon-scss--module_description_"]'].join(",");
+  const messageForm = '[class*="MessageBasePublisher-scss--module_root_"]';
+  const commentForm = '[data-test-id="COMMON_POST_COMMENTPUBLISHER:ROOT"], [class*="CommentPublisher-scss--module_root_"], [class*="EditedComment-scss--module_root_"], [class*="CommentPublisher-scss--module_middleMain_"]';
+  const commonForm = '[data-test-id="COMMON_PUBLISHER:ROOT"]';
+  const smileButton = 'button[class*="SmileButton-scss--module_root_"]';
+  const auxiliary = '[class*="Attachments-scss--module_"], .ce-toolbar, .ce-inline-toolbar, .codex-editor-overlay';
+  const editorForm = '[class*="BlogPostForm-scss--module_editor_"],[class*="MiniRichEditor-scss--module_editor_"]';
+  const publisher = commonForm + ',[class*="Publisher-scss--module_root_"],[class*="EditedComment-scss--module_root_"],' + editorForm;
+  const sections = [
+    {key:"streamEmotes", root:chat, text:'[class*="ChatMessage-scss--module_text_"]'},
+    {key:"postEmotes", root:post, text:'[class*="Post-scss--module_content_"]'},
+    {key:"commentEmotes", root:commentRoot, text:'[class*="CommentView-scss--module_content_"]'},
+    {key:"profileEmotes", root:profile, text:profile}
+  ];
+  let region;
+  let messages;
+  const textRegions = sections.map(function(section) { return section.text; }).join(",");
+  let direct;
+  const authorLink = '[class*="PostHeaderWithAuthor-scss--module_authorName_"]';
+  const postLink = 'a[data-test-id="COMMON_CREATEDAT:ROOT"][href*="/posts/"]';
+  const editorSelector = 'textarea,[contenteditable="true"]';
+  const views = new Map();
+  let prefs;
+  let revision = 0;
+  let scheduled = 0;
+  let locations = {};
+  const observer = new MutationObserver(onMutation);
+
+  function pageOwner() {
+    const name = location.pathname.split("/")[1];
+    return name && name !== "app" && /^[\w.-]{1,100}$/.test(name) ? name.toLowerCase() : "";
+  }
+
+  function fromLink(element) {
+    const link = element?.closest("a[href]") || element?.querySelector("a[href]");
+    if (!link) return "";
+    let url;
+    try { url = new URL(link.href); } catch { return ""; }
+    const match = /^\/([\w.-]+)\/?$/.exec(url.pathname);
+    return url.origin === location.origin && match ? match[1].toLowerCase() : "";
+  }
+
+  function ownerOf(root) {
+    if (isMessagesPage()) {
+      const query = new URLSearchParams(location.search);
+      const id = query.get("dialogId");
+      if (/^\d{1,20}$/.test(id || "")) return "dialog/" + id;
+      const user = query.get("userId");
+      if (/^\d{1,20}$/.test(user || "")) return "user/" + user;
+      return fromLink(document.querySelector(dialogueHeader));
+    }
+    const header = root.closest(post)?.querySelector(postLink);
+    if (header) {
+      const link = new URL(header.href);
+      const match = /^\/([\w.-]{1,100})\/posts\/[^/]+\/?$/.exec(link.pathname);
+      if (link.origin === location.origin && match) return match[1].toLowerCase();
+    }
+    return fromLink(root.querySelector(authorLink)) || pageOwner();
+  }
+
+  function detectChannel(owner) {
+    if (!prefs.autodetect) return "";
+    if (direct) {
+      const header = document.querySelector(dialogueHeader);
+      const contact = fromLink(header);
+      if (contact && locations["channel:" + contact]) return BoostyChat.channel(locations["channel:" + contact]);
+      const links = header?.querySelectorAll('a[href*="twitch.tv/"]') || [];
+      const names = new Set();
+      for (const link of links) {
+        const name = BoostyChat.channel(link.href);
+        if (name) names.add(name);
+      }
+      return names.size === 1 ? names.values().next().value : "";
+    }
+    return owner === pageOwner() ? AuthorLinks.detect(owner) : "";
+  }
+
+  function editorEnabled(form) {
+    if (direct) return Boolean(form.closest(messageForm)) || !form.closest(commentForm + "," + editorForm + "," + chat);
+    if (form.closest(commentForm)) return prefs.commentEmotes;
+    if (form.closest(chat)) return prefs.streamEmotes;
+    return prefs.editorEmotes;
+  }
+
+  function collectEditors(root) {
+    const forms = new Map();
+    // A publisher may contain several text blocks and a separate attachment editor.
+    for (const editor of root.querySelectorAll(editorSelector)) {
+      if (editor.closest(auxiliary)) continue;
+      const form = editor.closest(commonForm) || editor.closest(publisher);
+      if (!form || !root.contains(form) || form.dataset.disabled === "true" || !editorEnabled(form)) continue;
+      if (!forms.has(form)) forms.set(form, new Set());
+      forms.get(form).add(editor);
+    }
+    return forms;
+  }
+
+  function prepareEditors(view, owner) {
+    const forms = prefs.picker || prefs.autocomplete ? collectEditors(view.root) : new Map();
+    for (const [form, tools] of view.tools) {
+      if (!forms.has(form) || view.owner !== owner || view.pickerEnabled !== prefs.picker) {
+        tools.destroy();
+        view.tools.delete(form);
+      }
+    }
+    view.owner = owner;
+    view.pickerEnabled = prefs.picker;
+    for (const [form, editors] of forms) {
+      const comment = form.closest(commentForm);
+      const nativePicker = comment || form.closest(messageForm) || isMessagesPage();
+      const smile = nativePicker ? form.querySelector(smileButton) : null;
+      // Keep the inline comment layout intact while Boosty mounts the smile button.
+      const anchor = smile || (comment ? form : null);
+      let tools = view.tools.get(form);
+      if (tools && tools.anchor !== anchor) {
+        tools.destroy();
+        tools = null;
+      }
+      if (!tools) {
+        function getEditor() {
+          if (tools.editors.has(document.activeElement)) tools.lastEditor = document.activeElement;
+          if (tools.lastEditor?.isConnected && form.contains(tools.lastEditor) && tools.editors.has(tools.lastEditor)) return tools.lastEditor;
+          for (const editor of tools.editors) {
+            if (editor.isConnected && form.contains(editor)) return editor;
+          }
+          return null;
+        }
+        tools = anchor ? new MessageTools(getEditor, anchor, prefs.picker && Boolean(smile)) : new ChatTools(false, getEditor);
+        tools.mapping = uiButton("Канал", function() {
+          if (!owner || ownerOf(view.root) !== owner) return;
+          showChannelSettings(tools, owner, locations["channel:" + owner] || "", function() { return detectChannel(owner); }, function() { tools.close(); });
+        }, "Привязка Twitch-канала");
+        if (!anchor) {
+          tools.host.classList.add("bc-page-picker");
+          tools.bar.append(tools.mapping);
+        }
+        tools.emotes = view.emotes;
+        view.tools.set(form, tools);
+      }
+      if (tools.lastEditor && !editors.has(tools.lastEditor)) {
+        tools.close();
+        tools.lastEditor = null;
+        tools.range = null;
+      }
+      tools.editors = editors;
+      tools.picker.hidden = !prefs.picker;
+      tools.mapping.hidden = !prefs.picker || !owner;
+      tools.host.hidden = !prefs.picker && tools.kind !== "completion";
+      if (comment) {
+        form.querySelector(":scope > .bc-toolbar.bc-page-picker")?.remove();
+        if (!tools.host.isConnected) document.body.append(tools.host);
+      } else if (tools.host.parentNode !== form) form.prepend(tools.host);
+    }
+  }
+
+  function remove(view) {
+    view.emotes.destroy();
+    for (const tools of view.tools.values()) tools.destroy();
+    views.delete(view.root);
+  }
+
+  function reconcile() {
+    scheduled = 0;
+    const roots = new Set();
+    // The conversation and its editor are siblings. Share their channel and catalog.
+    if (direct) roots.add(document.body);
+    for (const candidate of direct ? [] : document.querySelectorAll(region)) {
+      if (candidate.matches(publisher) && !editorEnabled(candidate)) continue;
+      let root = candidate;
+      let parent = root.parentElement?.closest(region);
+      while (parent) { root = parent; parent = root.parentElement?.closest(region); }
+      roots.add(root);
+    }
+    for (const view of views.values()) if (!roots.has(view.root)) remove(view);
+    const detected = detectChannel(pageOwner());
+    for (const root of roots) {
+      let view = views.get(root);
+      if (!view) {
+        view = {root, tools:new Map()};
+        view.emotes = new EmoteChat(root, messages, function() {
+          for (const tools of view.tools.values()) tools.menu?.refresh();
+        });
+        if (!direct) view.emotes.textRegions = textRegions;
+        views.set(root, view);
+        Diagnostics.write("pages.attach");
+      }
+      const owner = ownerOf(root);
+      const binding = locations["channel:" + owner];
+      const automatic = direct || owner === pageOwner() ? detected : "";
+      const channel = binding === "-" ? "" : BoostyChat.channel(binding) || automatic;
+      const useRecent = direct && prefs.autodetect && !binding && !channel;
+      view.emotes.configure(channel, direct ? {...prefs, history:true, useRecent, owner} : prefs);
+      prepareEditors(view, owner);
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) scheduled = requestAnimationFrame(reconcile);
+  }
+
+  function onMutation(records) {
+    if (scheduled) return;
+    if (prefs.autodetect && AuthorLinks.changed(records)) { schedule(); return; }
+    const structural = [region, editorSelector, authorLink, postLink, smileButton, dialogueHeader].join(",");
+    for (const record of records) {
+      if (record.attributeName === "contenteditable" || record.attributeName === "data-disabled" ||
+          record.type === "attributes" && record.target.matches(smileButton + "," + postLink + "," + authorLink)) {
+        schedule(); return;
+      }
+      if (record.target.closest?.(authorArea) && record.type === "attributes") {
+        schedule(); return;
+      }
+      for (const node of [...record.addedNodes, ...record.removedNodes]) {
+        if (node.nodeType === 1 && (node.matches(structural) || node.querySelector(structural) ||
+            node.matches("a") && record.target.closest?.(authorArea))) {
+          schedule(); return;
+        }
+      }
+    }
+  }
+
+  function selectSections() {
+    direct = isMessagesPage();
+    if (direct) {
+      region = messageForm + "," + commonForm;
+      messages = dialogueText;
+      return;
+    }
+    const roots = [];
+    const targets = [];
+    for (const section of sections) {
+      if (prefs[section.key]) {
+        roots.push(section.root);
+        targets.push(section.text);
+      }
+    }
+    if (prefs.commentEmotes) roots.push(commentForm);
+    if (prefs.editorEmotes) roots.push(publisher);
+    region = roots.join(",");
+    messages = targets.join(",");
+  }
+
+  async function load() {
+    const token = ++revision;
+    const settings = await BoostyChat.settings({channels:true});
+    if (token !== revision) return;
+    prefs = settings;
+    observer.disconnect();
+    cancelAnimationFrame(scheduled);
+    scheduled = 0;
+    const enabled = ["boosty", ...BoostyChat.providers].some(function(provider) { return prefs[provider]; });
+    const oldSelector = messages;
+    selectSections();
+    const active = enabled && !BoostyChat.stream(location.pathname) && BoostyChat.pageEmotesEnabled(prefs, location.pathname);
+    if (!active || messages !== oldSelector) {
+      for (const view of views.values()) remove(view);
+    }
+    if (!active) return;
+    const keys = await chrome.storage.local.get(null);
+    if (token !== revision) return;
+    locations = Object.fromEntries(Object.entries(keys).filter(function([key]) { return key.startsWith("channel:"); }));
+    observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["href", "class", "contenteditable", "data-disabled"]});
+    reconcile();
+  }
+
+  chrome.storage.onChanged.addListener(function(changes, area) {
+    if (area === "local" && (changes.emoteChannels || hasPreferenceChanges(changes) || Object.keys(changes).some(function(key) { return key.startsWith("channel:"); }))) load();
+  });
+  navigation.addEventListener("currententrychange", load);
+  load();
+}

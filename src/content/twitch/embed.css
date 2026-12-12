@@ -1,0 +1,37 @@
+html[data-bp-twitch] { color-scheme: light; }
+html[data-bp-twitch][data-bp-dark] { color-scheme: dark; }
+html[data-bp-twitch] :is(.stream-chat, .chat-room, .chat-room__content, .chat-list) {
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-bp-twitch] :is(.chat-input, .chat-input__textarea) { min-width: 0; }
+html[data-bp-twitch] :is(.chat-line__message,.seventv-message) {
+  font: 13px/1.45 system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+html[data-bp-twitch] :is(.chat-line__message--emote, img.seventv-emote, .seventv-emote img, .seventv-emote-box img.seventv-chat-emote) {
+  max-height: 26px; max-width: 96px; object-fit: contain; vertical-align: middle;
+}
+:is(.seventv-emote-box, [data-a-target="emote-name"], .chat-line__message--emote-button, .chat-image__container):has(> .bc-native-layers) {
+  position: relative;
+}
+.bc-native-layers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bc-native-layers img.bc-overlay { max-width: none; }
+html[data-bp-twitch] :is(.stream-chat-header,.channel-leaderboard,.channel-leaderboard-header,[data-test-selector="channel-leaderboard-container"]) {
+  display: none !important;
+}
+html[data-bp-picker] :is(.seventv-emote-menu-button,.seventv-chat-input-button,.seventv-emote-menu,.seventv-emote-menu-container) {
+  display: none !important;
+}
+html[data-bp-twitch] :is(.chat-room__content,.chat-list,.chat-input) { background-color: var(--bc-chat-bg); color: var(--bc-chat-ink); }
+html[data-bp-twitch] .chat-line__message { padding-block: 2px; }
+html[data-bp-twitch] .chat-input { padding-inline: 8px; }
+html[data-bp-twitch] .chat-input__textarea {
+  border-radius: 6px;
+  background-color: var(--bc-chat-input);
+}

@@ -1,0 +1,22 @@
+html:is([data-bp-fixes],[data-bp-scrollbars]) {
+  --bp-thumb: #817a77;
+  --bp-thumb-hover: #a49389;
+}
+@media (forced-colors: none) {
+  @supports (scrollbar-width: thin) {
+    html:is([data-bp-fixes],[data-bp-scrollbars]),
+    html:is([data-bp-fixes],[data-bp-scrollbars]) :where(*) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bp-thumb) transparent;
+    }
+  }
+  @supports not (scrollbar-width: thin) {
+    html:is([data-bp-fixes],[data-bp-scrollbars])::-webkit-scrollbar,
+    html:is([data-bp-fixes],[data-bp-scrollbars]) ::-webkit-scrollbar { width: 7px; height: 7px; }
+    html:is([data-bp-fixes],[data-bp-scrollbars])::-webkit-scrollbar-thumb,
+    html:is([data-bp-fixes],[data-bp-scrollbars]) ::-webkit-scrollbar-thumb { border-radius: 6px; background: var(--bp-thumb); }
+    html:is([data-bp-fixes],[data-bp-scrollbars])::-webkit-scrollbar-thumb:hover,
+    html:is([data-bp-fixes],[data-bp-scrollbars]) ::-webkit-scrollbar-thumb:hover { background: var(--bp-thumb-hover); }
+    html:is([data-bp-fixes],[data-bp-scrollbars]) ::-webkit-scrollbar-corner { background: transparent; }
+  }
+}

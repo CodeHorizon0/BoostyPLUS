@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boosty PLUS</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="styles/popup.css">
+  <script defer src="../shared/localize.js"></script>
+  <script defer src="../shared/settings.js"></script>
+  <script defer src="../shared/diagnostics.js"></script>
+  <script defer src="layout.js"></script>
+  <script defer src="rates.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="index.js"></script>
+</head>
+<body>
+<main>
+  <header><img src="../../public/icons/icon48.png" width="28" height="28" alt=""><h1>Boosty <b>PLUS</b></h1><small id="version"></small><a href="../about/index.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7.5v.5"/></svg><span data-locale="about_link">О расширении</span></a></header>
+  <div role="tablist" aria-label="Boosty PLUS">
+    <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z M8 9h8 M8 13h5"/></svg><span data-locale="tab_chat">Чат</span></button>
+    <button role="tab" id="tab-emotes" aria-controls="panel-emotes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9v1 M15 9v1"/></svg><span data-locale="tab_emotes">Эмоуты</span></button>
+    <button role="tab" id="tab-player" aria-controls="panel-player" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z M10 8l6 4-6 4Z"/></svg><span data-locale="tab_player">Плеер</span></button>
+    <button role="tab" id="tab-rates" aria-controls="panel-rates" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18 M6 15l5-6 4 3 6-7 M16 5h5v5"/></svg><span data-locale="tab_rates">Курсы</span></button>
+    <button role="tab" id="tab-options" aria-controls="panel-options" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3 M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg><span data-locale="tab_options">Настройки</span></button>
+  </div>
+  <section role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0">
+    <div role="group" class="group" aria-labelledby="group-chat_display">
+      <h2 id="group-chat_display" data-locale="chat_display">Трансляции</h2>
+      <label><span data-locale="label_switcher">Переключать Boosty и Twitch</span><input type="checkbox" id="switcher"></label>
+      <label><span data-locale="label_autodetect">Искать Twitch у автора</span><input type="checkbox" id="autodetect"></label>
+      <label><span data-locale="label_compact">Компактный чат</span><input type="checkbox" id="compact"></label>
+    </div>
+    <div role="group" class="group" aria-labelledby="group-input_tools">
+      <h2 id="group-input_tools" data-locale="input_tools">Ввод сообщений</h2>
+      <label><span data-locale="label_picker">Палитра эмоутов</span><input type="checkbox" id="picker"></label>
+      <label><span data-locale="label_favoriteEmotes">Избранные эмоуты</span><input type="checkbox" id="favoriteEmotes"></label>
+      <label><span data-locale="label_autocomplete">Подсказки по :коду и Tab</span><input type="checkbox" id="autocomplete"></label>
+    </div>
+    <div role="group" class="group" aria-labelledby="group-paste_group">
+      <h2 id="group-paste_group" data-locale="paste_group">Вставка по Ctrl+V</h2>
+      <label><span data-locale="label_pasteAttachments">Файлы в личных сообщениях</span><input type="checkbox" id="pasteAttachments"></label>
+      <label><span data-locale="label_pasteCommentImages">Изображения в комментариях</span><input type="checkbox" id="pasteCommentImages"></label>
+    </div>
+  </section>
+  <section role="tabpanel" id="panel-emotes" aria-labelledby="tab-emotes" tabindex="0" hidden>
+    <div role="group" class="group" aria-labelledby="group-placements">
+      <h2 id="group-placements" data-locale="placements">Где показывать эмоуты</h2>
+      <label><span data-locale="label_streamEmotes">Чат Boosty</span><input type="checkbox" id="streamEmotes"></label>
+      <label><span data-locale="label_twitchEmotes">Встроенный чат Twitch</span><input type="checkbox" id="twitchEmotes"></label>
+      <label><span data-locale="label_messageEmotes">Личные сообщения</span><input type="checkbox" id="messageEmotes"></label>
+      <label><span data-locale="label_commentEmotes">Комментарии и ответы</span><input type="checkbox" id="commentEmotes"></label>
+      <label><span data-locale="label_postEmotes">Посты и лента</span><input type="checkbox" id="postEmotes"></label>
+      <label><span data-locale="label_profileEmotes">Описание автора, подписок и целей</span><input type="checkbox" id="profileEmotes"></label>
+      <label><span data-locale="label_editorEmotes">Редактор постов</span><input type="checkbox" id="editorEmotes"></label>
+    </div>
+    <div role="group" class="group providers" aria-labelledby="group-sources">
+      <h2 id="group-sources" data-locale="sources">Источники эмоутов</h2>
+      <div class="provider-list">
+      <label>Boosty<input type="checkbox" id="boosty"></label>
+      <label>Twitch<input type="checkbox" id="twitch"></label>
+      <label>7TV<input type="checkbox" id="7tv"></label>
+      <label title="BetterTTV">BTTV<input type="checkbox" id="bttv"></label>
+      <label title="FrankerFaceZ">FFZ<input type="checkbox" id="ffz"></label>
+      </div>
+    </div>
+    <p class="hint" data-locale="sets_hint">Каналы добавляются через шестерёнку в палитре.</p>
+  </section>
+  <section role="tabpanel" id="panel-player" aria-labelledby="tab-player" tabindex="0" hidden>
+    <div role="group" class="group" aria-labelledby="group-video">
+      <h2 id="group-video" data-locale="video">Воспроизведение</h2>
+      <label><span data-locale="label_playbackControls">Кнопка «Картинка в картинке»</span><input type="checkbox" id="playbackControls"></label>
+      <label><span data-locale="label_resumePlayback">Запоминать позицию</span><input type="checkbox" id="resumePlayback"></label>
+      <label><span data-locale="label_quality">Качество видео</span><select id="quality"></select></label>
+    </div>
+    <div role="group" class="group" aria-labelledby="group-layout">
+      <h2 id="group-layout" data-locale="layout">Страница</h2>
+      <label><span data-locale="label_widescreen">Широкая страница</span><input type="checkbox" id="widescreen"></label>
+      <label class="width-row" for="layoutWidth"><span data-locale="label_layoutWidth">Ширина</span><output id="fullLayoutWidthValue" for="layoutWidth"></output><input type="range" id="layoutWidth" min="65" max="95"></label>
+      <label><span data-locale="label_theater">Режим кинотеатра</span><input type="checkbox" id="theater"></label>
+      <label><span data-locale="label_gallery">Вращение и отражение в галерее</span><input type="checkbox" id="gallery"></label>
+      <label><span data-locale="label_uiFixes">Правки интерфейса Boosty</span><input type="checkbox" id="uiFixes"></label>
+    </div>
+  </section>
+  <section role="tabpanel" id="panel-rates" aria-labelledby="tab-rates" tabindex="0" hidden>
+    <p class="hint" data-locale="popup_description">Базовая валюта RUB</p>
+    <div aria-live="polite">
+      <p id="loading-state" data-locale="popup_loading">Загружаем курсы...</p>
+      <div id="success-state" hidden>
+        <ul id="rates-list"></ul>
+        <p id="stale-rates" class="hint" hidden><span data-locale="stale">Сервис недоступен. Показаны сохранённые курсы.</span></p>
+        <footer><small id="updated-at"></small><button id="refresh-button" data-locale="popup_refresh">Обновить</button></footer>
+      </div>
+      <div id="error-state" hidden><p data-locale="popup_error_title">Курсы недоступны</p><button id="retry-button" data-locale="popup_retry">Повторить</button></div>
+    </div>
+  </section>
+  <section role="tabpanel" id="panel-options" aria-labelledby="tab-options" tabindex="0" hidden>
+    <div role="group" class="group" aria-labelledby="group-browser">
+      <h2 id="group-browser" data-locale="browser">Браузер</h2>
+      <label><span data-locale="label_updateBadge">Метка обновления на значке</span><input type="checkbox" id="updateBadge"></label>
+      <label><span data-locale="label_desktopUpdates">Уведомления об обновлениях</span><input type="checkbox" id="desktopUpdates"></label>
+      <label><span data-locale="label_sync">Синхронизация настроек и позиций</span><input type="checkbox" id="sync"></label>
+    </div>
+    <div role="group" class="group" aria-labelledby="group-diagnostics">
+      <h2 id="group-diagnostics" data-locale="diagnostics">Диагностика</h2>
+      <label><span data-locale="label_logLevel">Консоль страницы</span><select id="logLevel"><option value="off" data-locale="level_off">Выключена</option><option value="warn" data-locale="level_warn">Предупреждения</option><option value="info" data-locale="level_info">События</option><option value="debug" data-locale="level_debug">Подробно</option></select></label>
+    </div>
+    <p class="hint"><span data-locale="console_hint">F12 → Console на вкладке Boosty. Фильтр [Boosty PLUS]. Для подробных событий включите Verbose.</span></p>
+  </section>
+  <div id="status" role="status"></div>
+</main>
+</body>
+</html>

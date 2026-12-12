@@ -1,0 +1,36 @@
+html[data-bp-header] [data-bp-header-anchor] {
+  top: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  transition: none !important;
+  animation: none !important;
+  z-index: 20;
+}
+html[data-bp-header] [data-bp-header-anchor="sticky"] { position: sticky !important; }
+html[data-bp-header] [data-bp-header-anchor="fixed"] { position: fixed !important; }
+
+#topMenu [class*="TopMenu-scss--module_left_"] {
+  position: relative;
+  padding-inline-end: 48px;
+}
+#topMenu #bp-changelog {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  margin-block: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 26px;
+  background: #422b24;
+  border: 1px solid #965a43;
+  border-radius: 6px;
+  color: #ffcfb7;
+  font: 700 11px/1 system-ui,sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+#topMenu #bp-changelog:hover { background: #563326; }
+#topMenu #bp-changelog:focus-visible { outline: 2px solid #ec8052; outline-offset: 2px; }

@@ -1,0 +1,269 @@
+{
+  "options_title": {
+    "message": "Options"
+  },
+  "popup_title": {
+    "message": "Boosty currency rates"
+  },
+  "popup_description": {
+    "message": "RUB is used as the base currency"
+  },
+  "popup_loading": {
+    "message": "Loading rates..."
+  },
+  "popup_rate_value": {
+    "message": "$1 RUB"
+  },
+  "popup_updated_at": {
+    "message": "Updated at $1"
+  },
+  "popup_refresh": {
+    "message": "Refresh"
+  },
+  "popup_error_title": {
+    "message": "Rates are unavailable"
+  },
+  "popup_error_description": {
+    "message": "Try again in a moment."
+  },
+  "popup_retry": {
+    "message": "Retry"
+  },
+  "label_switcher": {
+    "message": "Switch between Boosty and Twitch"
+  },
+  "label_autodetect": {
+    "message": "Detect creator’s Twitch channel"
+  },
+  "label_compact": {
+    "message": "Compact chat"
+  },
+  "label_picker": {
+    "message": "Emote picker"
+  },
+  "label_favoriteEmotes": {
+    "message": "Favorite emotes"
+  },
+  "label_autocomplete": {
+    "message": "Suggestions with :code and Tab"
+  },
+  "label_pasteAttachments": {
+    "message": "Files in direct messages"
+  },
+  "label_pasteCommentImages": {
+    "message": "Images in comments"
+  },
+  "paste_images_only": {
+    "message": "Comments only accept images."
+  },
+  "paste_comment_limit": {
+    "message": "Attachments unavailable. Check the image limit for this comment."
+  },
+  "paste_unsupported": {
+    "message": "This attachment category does not accept that format. Try File in the paperclip menu."
+  },
+  "paste_unconfirmed": {
+    "message": "Check your attachments. If the file is missing, use the paperclip."
+  },
+  "chat_display": {
+    "message": "Live streams"
+  },
+  "sources": {
+    "message": "Emote sources"
+  },
+  "label_playbackControls": {
+    "message": "Picture-in-picture button"
+  },
+  "label_resumePlayback": {
+    "message": "Remember playback position"
+  },
+  "label_quality": {
+    "message": "Video quality"
+  },
+  "video": {
+    "message": "Playback"
+  },
+  "label_widescreen": {
+    "message": "Wide layout"
+  },
+  "label_layoutWidth": {
+    "message": "Width"
+  },
+  "label_theater": {
+    "message": "Theater mode"
+  },
+  "label_gallery": {
+    "message": "Gallery rotation and mirroring"
+  },
+  "label_uiFixes": {
+    "message": "Boosty interface fixes"
+  },
+  "layout": {
+    "message": "Page layout"
+  },
+  "level_off": {
+    "message": "Off"
+  },
+  "level_warn": {
+    "message": "Warnings"
+  },
+  "level_info": {
+    "message": "Info"
+  },
+  "level_debug": {
+    "message": "Debug"
+  },
+  "label_updateBadge": {
+    "message": "Update badge"
+  },
+  "label_desktopUpdates": {
+    "message": "Desktop update notifications"
+  },
+  "label_sync": {
+    "message": "Sync settings and playback positions"
+  },
+  "browser": {
+    "message": "Browser"
+  },
+  "label_logLevel": {
+    "message": "Page console"
+  },
+  "diagnostics": {
+    "message": "Diagnostics"
+  },
+  "console_hint": {
+    "message": "Open F12 → Console on Boosty and filter by [Boosty PLUS]. Enable Verbose to see debug events."
+  },
+  "quality_auto": {
+    "message": "Player default"
+  },
+  "save_failed": {
+    "message": "Could not save your change."
+  },
+  "stale": {
+    "message": "Service unavailable. Showing cached rates."
+  },
+  "tab_chat": {
+    "message": "Chat"
+  },
+  "tab_player": {
+    "message": "Player"
+  },
+  "tab_rates": {
+    "message": "Rates"
+  },
+  "tab_options": {
+    "message": "Settings"
+  },
+  "tab_emotes": {
+    "message": "Emotes"
+  },
+  "input_tools": {
+    "message": "Typing"
+  },
+  "paste_group": {
+    "message": "Paste with Ctrl+V"
+  },
+  "placements": {
+    "message": "Show emotes in"
+  },
+  "label_streamEmotes": {
+    "message": "Boosty chat"
+  },
+  "label_twitchEmotes": {
+    "message": "Embedded Twitch chat"
+  },
+  "label_messageEmotes": {
+    "message": "Direct messages"
+  },
+  "label_commentEmotes": {
+    "message": "Comments and replies"
+  },
+  "label_postEmotes": {
+    "message": "Posts and feed"
+  },
+  "label_profileEmotes": {
+    "message": "Creator bio, tiers and goals"
+  },
+  "label_editorEmotes": {
+    "message": "Post editor"
+  },
+  "about_title": {
+    "message": "About Boosty PLUS"
+  },
+  "about_link": {
+    "message": "About"
+  },
+  "sets_hint": {
+    "message": "Use the gear in the picker to add channels."
+  },
+  "about_settings": {
+    "message": "Click the extension icon in your browser to open settings."
+  },
+  "about_source": {
+    "message": "Source code"
+  },
+  "about_releases": {
+    "message": "Releases"
+  },
+  "about_features": {
+    "message": "Features"
+  },
+  "about_chats": {
+    "message": "Live streams"
+  },
+  "about_chats_body": {
+    "message": "Switch between Boosty and Twitch without reloading the player. Use the creator’s social links or set the channel manually."
+  },
+  "about_emotes": {
+    "message": "Emotes"
+  },
+  "about_emotes_body": {
+    "message": "Boosty, Twitch, 7TV, BTTV and FFZ. Search, favorites, overlays and up to 8 extra channels."
+  },
+  "about_messages": {
+    "message": "Messages"
+  },
+  "about_messages_body": {
+    "message": "Emotes appear in message history. Open the smiley menu and choose \"Канал\" to link a channel."
+  },
+  "about_page": {
+    "message": "Pages"
+  },
+  "about_page_body": {
+    "message": "Seven location switches for emotes. Wide pages, compact chat and slim scrollbars."
+  },
+  "about_media": {
+    "message": "Media"
+  },
+  "about_media_body": {
+    "message": "Theater mode, picture-in-picture, preferred quality and resume playback. Rotate and flip photos."
+  },
+  "about_browser": {
+    "message": "Browser"
+  },
+  "about_browser_body": {
+    "message": "Boosty exchange rates, update notifications and sync for settings and playback positions."
+  },
+  "about_keys": {
+    "message": "Shortcuts"
+  },
+  "about_paste": {
+    "message": "Files in DMs, images in comments"
+  },
+  "about_complete": {
+    "message": "Complete an emote code"
+  },
+  "about_native": {
+    "message": "Open the native Boosty picker"
+  },
+  "about_smile": {
+    "message": "click smiley"
+  },
+  "about_credits": {
+    "message": "Based on"
+  },
+  "about_privacy": {
+    "message": "Emote codes are rendered locally. Catalog services never receive your messages."
+  }
+}

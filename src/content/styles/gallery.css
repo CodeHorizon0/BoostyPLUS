@@ -1,0 +1,46 @@
+.bp-pswp-button-group {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  height: fit-content;
+  margin-inline: 4px;
+  position: relative;
+  align-self: center;
+  flex: 0 0 auto;
+}
+
+.bp-pswp-button {
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 0;
+  border-radius: 6px;
+  display: flex;
+  float: none;
+  height: 32px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+  width: 32px;
+}
+
+.bp-pswp-button:hover,
+.bp-pswp-button:focus-visible {
+  background-color: #fff;
+}
+
+.bp-pswp-icon {
+  color: #24201d;
+  fill: currentColor;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: color 0.15s ease;
+  width: 18px;
+}
+
+.bp-pswp-button:hover .bp-pswp-icon,
+.bp-pswp-button:focus-visible .bp-pswp-icon {
+  color: #a0431d;
+  fill: #a0431d;
+}

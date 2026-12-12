@@ -1,0 +1,131 @@
+{
+  "name": "Boosty PLUS",
+  "version": "1.9.1",
+  "version_name": "1.9.1",
+  "homepage_url": "https://github.com/CodeHorizon0/BoostyPLUS",
+  "manifest_version": 3,
+  "minimum_chrome_version": "120",
+  "default_locale": "en",
+  "icons": {
+    "16": "public/icons/icon16.png",
+    "24": "public/icons/icon24.png",
+    "32": "public/icons/icon32.png",
+    "48": "public/icons/icon48.png",
+    "128": "public/icons/icon.png"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "Boosty PLUS",
+    "default_icon": {
+      "16": "public/icons/icon16.png",
+      "24": "public/icons/icon24.png",
+      "32": "public/icons/icon32.png",
+      "48": "public/icons/icon48.png",
+      "128": "public/icons/icon.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://emotes.adamcy.pl/*",
+    "https://api.boosty.to/*",
+    "https://api.frankerfacez.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://boosty.to/*"
+      ],
+      "js": [
+        "src/shared/settings.js",
+        "src/shared/diagnostics.js",
+        "src/content/patches.js",
+        "src/content/page-console.js",
+        "src/content/emotes/boosty-catalog.js",
+        "src/content/emotes/catalog.js",
+        "src/content/emotes/emoji.js",
+        "src/content/emotes/message.js",
+        "src/content/emotes/preview.js",
+        "src/content/emotes/renderer.js",
+        "src/content/ui/toolbar-style.js",
+        "src/content/ui/button.js",
+        "src/content/emotes/completion.js",
+        "src/content/emotes/composer.js",
+        "src/content/ui/picker-channels.js",
+        "src/content/ui/emote-picker.js",
+        "src/content/ui/picker-style.js",
+        "src/content/ui/chat-tools.js",
+        "src/content/boosty/author-links.js",
+        "src/content/boosty/channel-settings.js",
+        "src/content/boosty/stream.js",
+        "src/content/boosty/message-tools.js",
+        "src/content/boosty/pages.js",
+        "src/content/boosty/delete-guard.js",
+        "src/content/boosty/message-attachments.js",
+        "src/utils/videoUtils.js",
+        "src/content/player/resume.js",
+        "src/content/player/controls-style.js",
+        "src/content/playerChanges.js",
+        "src/content/player/registry.js",
+        "src/content/templates.js",
+        "src/content/gallery.js",
+        "src/content/domHelpers.js",
+        "src/content/ui/header-layout.js",
+        "src/content/index.js"
+      ],
+      "css": [
+        "src/content/ui/chat.css",
+        "src/content/emotes/ffz.css",
+        "src/content/styles/base.css",
+        "src/content/styles/styleImprovement.css",
+        "src/content/styles/gallery.css",
+        "src/content/styles/header.css",
+        "src/content/styles/scrollbars.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.twitch.tv/embed/*/chat*"
+      ],
+      "all_frames": true,
+      "js": [
+        "src/shared/settings.js",
+        "src/shared/diagnostics.js",
+        "src/content/patches.js",
+        "src/content/emotes/boosty-catalog.js",
+        "src/content/emotes/catalog.js",
+        "src/content/emotes/emoji.js",
+        "src/content/emotes/message.js",
+        "src/content/emotes/preview.js",
+        "src/content/emotes/renderer.js",
+        "src/content/ui/toolbar-style.js",
+        "src/content/ui/button.js",
+        "src/content/emotes/completion.js",
+        "src/content/emotes/composer.js",
+        "src/content/ui/chat-tools.js",
+        "src/content/twitch/seventv.js",
+        "src/content/twitch/embed.js"
+      ],
+      "css": [
+        "src/content/ui/chat.css",
+        "src/content/emotes/ffz.css",
+        "src/content/styles/scrollbars.css",
+        "src/content/twitch/embed.css"
+      ]
+    }
+  ],
+  "options_ui": {
+    "page": "src/popup/index.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background/index.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://emotes.adamcy.pl https://api.boosty.to https://api.frankerfacez.com; object-src 'none'; base-uri 'none'; img-src 'self'"
+  },
+  "optional_permissions": [
+    "notifications"
+  ]
+}

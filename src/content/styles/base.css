@@ -1,0 +1,96 @@
+@keyframes append-animate {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-animate {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.bp-active {
+
+
+  [class*=Layout-scss--module_content_] {
+    width: var(--bp-full-layout-width, 95%) !important;
+  }
+
+  [class*=MainFeed-scss--module_root_] {
+    width: var(--bp-full-layout-width, 95%) !important;
+  }
+
+  [class*=Layout-scss--module_grid_] {
+    justify-content: space-between !important;
+  }
+
+  [class*=Layout-scss--module_gridLayoutLeft_] {
+    min-width: min(255px, 22vw);
+  }
+
+  [class*=Layout-scss--module_gridLayoutCenter_] {
+    width: 100% !important;
+  }
+
+  [class*=Layout-scss--module_gridLayoutRight_] {
+    min-width: min(255px, 22vw);
+  }
+
+  [class*=Post-scss--module_root_] {
+    width: 100% !important;
+  }
+
+  [class*=MediaAlbumPostFeedItem-scss--module_root_] {
+    width: 100% !important;
+  }
+
+  [class*=PostSubscriptionBlock-scss--module_container_] {
+    width: 100% !important;
+  }
+
+  [class*=TeaserOverlay-scss--module_container_] {
+    width: 100% !important;
+  }
+
+  [class*=Messages-scss--module_container_] {
+    max-width: 100% !important;
+  }
+}
+
+.append-animate {
+  animation: append-animate 0.15s ease;
+}
+
+.fade-animate {
+  animation: fade-animate 0.15s ease;
+}
+
+html[data-bp-fixes] {
+  scrollbar-gutter: stable;
+}
+
+.bp-stream {
+  [class*=StreamPage-scss--module_block_] {
+    height: 100% !important;
+  }
+
+  [class*=StreamChatToggler-scss--module_root_] {
+    top: var(--bp-header-height, 0px) !important;
+  }
+
+  [class*=StreamPage-scss--module_streamVideo_] {
+    height: calc(100dvh - var(--bp-header-height, 0px)) !important;
+    max-height: calc(100dvh - var(--bp-header-height, 0px)) !important;
+  }
+}
