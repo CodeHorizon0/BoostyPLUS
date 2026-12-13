@@ -10,7 +10,7 @@
   --tint: #fff0e8;
   --switch: #9999a4;
   --hover: #f7f7f9;
-  font: 13px/1.4 system-ui, sans-serif;
+  font: 13px/18px "Segoe UI", system-ui, sans-serif;
   background: var(--canvas);
   color: var(--ink);
 }
@@ -30,10 +30,12 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Chromium задаёт свой шрифт для body на страницах расширения. */
+body { font: inherit; }
 body, h1, h2, p { margin: 0; }
 header { display: flex; align-items: center; gap: 9px; }
-h1 { display: flex; align-items: center; gap: .33em; font-weight: 750; letter-spacing: -.035em; }
+h1 { line-height: 1.2; display: flex; align-items: center; gap: .33em; font-weight: 750; letter-spacing: -.035em; }
 h1 b { color: var(--accent); font-size: .79em; font-weight: 800; letter-spacing: .02em; }
-#version { font-size: .87em; color: var(--muted); font-variant-numeric: tabular-nums; }
+#version { line-height: 16px; font-size: .87em; color: var(--muted); font-variant-numeric: tabular-nums; }
 svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

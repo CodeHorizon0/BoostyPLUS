@@ -5,7 +5,7 @@ const pickerStyle = BoostyPlus.css`
     display: flex; flex-direction: column; padding: 0; height: 428px; container-type: inline-size;
     background: #19191d; color: #f3f3f6; border-color: #424247; border-radius: 12px;
     box-shadow: 0 8px 24px #0006; overflow: hidden;
-    font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+    font: 13px/18px "Segoe UI", system-ui, sans-serif;
   }
   .emote-panel:not([popover]) { left: auto; right: 3px; width: min(374px, 100% - 6px); }
   .emote-browser { display: flex; min-height: 0; flex: 1; flex-direction: column; }
@@ -14,19 +14,21 @@ const pickerStyle = BoostyPlus.css`
     overflow-x: auto; scrollbar-width: none;
   }
   .source-tabs button {
-    flex: 1 0 auto; padding: 0 5px; height: 30px; border-radius: 6px;
-    font-weight: 650; font-size: 12px; color: #bdbdc6; line-height: 1;
+    flex: 1 0 auto; padding: 0 5px 2px; height: 30px; border-radius: 6px;
+    font-weight: 650; font-size: 12px; color: #bdbdc6; line-height: 16px;
   }
   .source-tabs [data-source="favorites"], .source-tabs [data-source="smiles"] {
-    font: 18px/1 "Segoe UI Symbol", system-ui, sans-serif;
+    padding-block: 0; font: 18px/1 "Segoe UI Symbol", system-ui, sans-serif;
   }
   .source-tabs [data-source="favorites"] { color: #ebbd67; }
   .source-tabs [data-source="7tv"] { font-style: italic; font-weight: 850; }
-  .source-tabs button:hover, .set-rail button:hover, .message-actions button:hover { background: #35353c; color: white; }
+  .source-tabs button:hover, .set-rail button:hover, .emote-search-row button:hover { background: #35353c; color: white; }
   .source-tabs button[aria-pressed=true] { background: #543628; color: #ffb789; box-shadow: inset 0 -2px #f07b43; }
+  .emote-search-row { display: flex; align-items: center; gap: 6px; padding: 6px 7px; }
+  .emote-search-row button { height: 32px; border-radius: 7px; background: #2a2a30; color: #dedee4; font-weight: 600; }
   .emote-search {
-    flex: none; width: calc(100% - 14px); margin: 6px 7px; height: 32px;
-    padding: 0 10px 0 31px; border-radius: 7px; background-color: #111114;
+    min-width: 0; flex: 1; height: 32px;
+    padding-inline: 31px 10px; border-radius: 7px; background-color: #111114;
     background-image: radial-gradient(circle at 14px 14px, transparent 4px, #aaaab2 4.5px 5.5px, transparent 6px),
       linear-gradient(45deg, transparent 38%, #aaaab2 39% 61%, transparent 62%);
     background-size: 27px 30px, 6px 6px; background-position: left center, 18px 18px;
@@ -51,6 +53,7 @@ const pickerStyle = BoostyPlus.css`
     transform: rotate(-45deg); margin: 0 2px 0 3px;
   }
   .emote-set[open] summary::after { transform: rotate(45deg); margin-bottom: 4px; }
+  .set-title, .count { line-height: 16px; padding-bottom: 2px; }
   .set-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .count { margin-left: auto; color: #adadb9; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .set-icon { width: 21px; height: 21px; display: grid; place-items: center; font-size: 19px; line-height: 1; flex: none; }
@@ -59,7 +62,7 @@ const pickerStyle = BoostyPlus.css`
   .shortcuts { min-height: 0; flex: 1; scrollbar-width: none; padding: 4px 0; }
   .set-rail button { padding: 0; width: 100%; height: 36px; border-radius: 0; color: #d7d7de; }
   .set-rail button[data-current] { background: #3a3434; box-shadow: inset -3px 0 #f07b43; }
-  .set-rail .manage-sets { font-size: 19px; flex: none; border-top: 1px solid #39393e; }
+  .set-rail .manage-sets { font-size: 19px; line-height: 1; flex: none; border-top: 1px solid #39393e; }
   .emote-grid { padding: var(--grid-padding); }
   .emote-batch {
     display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -77,7 +80,7 @@ const pickerStyle = BoostyPlus.css`
   .emote-cell:hover .insert-emote, .insert-emote:focus-visible { background: #393940; box-shadow: inset 0 0 0 1px #777780; }
   .emote-cell .star {
     position: absolute; right: 0; bottom: 0; width: 17px; min-height: 17px; height: 17px; padding: 0;
-    color: #cccbd1; font-size: 12px; background: #19191d; border-radius: 5px;
+    color: #cccbd1; font-size: 12px; line-height: 1; background: #19191d; border-radius: 5px;
   }
   .emote-cell .star[aria-pressed=true], .emote-cell .star:hover { color: #ffcb62; background: #392f1f; }
   @media (hover: hover) {
@@ -86,7 +89,7 @@ const pickerStyle = BoostyPlus.css`
   .item-preview:popover-open {
     position: fixed; inset: auto; margin: 0; pointer-events: none; display: grid; gap: 4px; justify-items: center;
     max-width: min(174px, 88vw); padding: 11px 12px; text-align: center; overflow-wrap: anywhere;
-    border-radius: 9px; color: #fafafa; font: 13px/1.3 "Segoe UI", system-ui, sans-serif;
+    border-radius: 9px; color: #fafafa; font: 13px/18px "Segoe UI", system-ui, sans-serif;
     background: #242429; border: 1px solid #494950; box-shadow: 0 5px 20px #0008;
   }
   .item-preview img { width: 90px; height: 74px; object-fit: contain; }
@@ -95,20 +98,41 @@ const pickerStyle = BoostyPlus.css`
   .emote-panel .empty { color: #b6b6bf; padding: 30px 12px; text-align: center; }
   .emote-panel .hint:empty { display: none; }
   .emote-panel .hint:not(:empty) { margin: 0; padding: 6px 10px; }
-  .emote-panel .message-actions { margin: 0; padding: 4px 8px; border-color: #37373d; background: #202025; }
-  .message-actions button { color: #cacace; font-size: 12px; }
-  .pinned-channels { padding: 12px; flex: 1; }
-  .channel-header, .channel-list { display: flex; align-items: center; gap: 6px; }
-  .channel-header button { font-size: 24px; line-height: 1; }
-  .channel-list { flex-wrap: wrap; margin-bottom: 14px; }
-  .channel-list button { background: #38383e; }
-  .channel-list button:hover { color: #ffbaa4; }
-  .pinned-channels p { color: #bcbcc3; }
-  .pinned-channels input { background: #111114; }
-  .pinned-channels .save { background: #ed7440; color: #18181b; font-weight: 650; width: 100%; height: 32px; }
-  .pinned-channels .save:hover { background: #ff925e; }
+  .emote-panel:has(.pinned-channels:not([hidden])) { height: auto; }
+  .pinned-channels { min-height: 0; }
+  .channel-header {
+    display: flex; align-items: center; gap: 6px; padding: 6px;
+    background: #232328; border-bottom: 1px solid #36363c;
+  }
+  .channel-header button { width: 30px; height: 30px; padding: 0 0 3px; font-size: 24px; line-height: 1; }
+  .channel-header strong { padding-bottom: 2px; font-size: 14px; font-weight: 650; }
+  .channel-body { padding: 12px 14px 14px; }
+  .channel-note { margin: 0 0 14px; color: #bdbdc6; line-height: 19px; }
+  .channel-body label, .channel-title { font-weight: 600; margin: 0 0 6px; }
+  .channel-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+  .channel-controls input, .channel-add { height: 34px; border-radius: 7px; }
+  .channel-controls input { min-width: 0; background: #111114; border-color: #414148; }
+  .channel-controls input::placeholder { color: #9999a4; }
+  .channel-controls input:focus-visible { outline: none; border-color: #f48b52; }
+  .channel-add { padding: 0 12px 2px; font-weight: 650; color: #1a1210; background: #f47b40; }
+  .channel-add:hover { background: #ff955d; }
+  .channel-add:disabled { background: #503326; color: #ffb990; cursor: default; }
+  .channel-error:not(:empty) { margin-top: 6px; color: #ffb39e; font-size: 12px; }
+  .channel-title { display: flex; justify-content: space-between; gap: 6px; margin-top: 16px; }
+  .channel-title span { flex: none; font-weight: 400; color: #bdbdc6; font-variant-numeric: tabular-nums; }
+  .channel-list { list-style: none; margin: 0; padding: 0; border-radius: 8px; background: #25252b; }
+  .channel-list:empty, .channel-title:has(+ .channel-list:empty) { display: none; }
+  .channel-list li { display: flex; align-items: center; gap: 6px; padding: 4px 5px 4px 10px; }
+  .channel-list li + li { border-top: 1px solid #37373e; }
+  .channel-list span { padding-bottom: 2px; overflow-wrap: anywhere; }
+  .channel-list button { flex: none; margin-left: auto; width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 1; color: #bdbdc6; }
+  .channel-list button:hover { color: #ffbaa4; background: #50332f; }
+  @container (max-width: 275px) {
+    .channel-controls { grid-template-columns: minmax(0, 1fr); }
+    .channel-body { padding: 10px; }
+  }
   @container (max-width: 300px) {
     .source-tabs { gap: 1px; padding: 4px; }
-    .source-tabs button { padding: 0 3px; font-size: 11px; }
+    .source-tabs button { padding-inline: 3px; font-size: 11px; }
   }
 `;

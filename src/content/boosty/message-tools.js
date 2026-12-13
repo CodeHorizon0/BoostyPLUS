@@ -45,22 +45,6 @@ class MessageTools extends ChatTools {
     return true;
   }
 
-  openPicker() {
-    super.openPicker();
-    if (this.kind !== "picker") return;
-    const actions = BoostyChat.element("div");
-    actions.className = "row message-actions";
-    const native = uiButton("Смайлы Boosty", this.openNative.bind(this));
-    actions.append(native, this.mapping);
-    this.panel.append(actions);
-  }
-
-  openNative() {
-    this.close();
-    // The programmatic click goes directly to Boosty's handler.
-    this.anchor.click();
-  }
-
   close() {
     if (this.panel.matches(":popover-open")) this.panel.hidePopover();
     super.close();

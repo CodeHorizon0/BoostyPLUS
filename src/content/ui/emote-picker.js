@@ -38,7 +38,10 @@ class EmotePicker {
     results.append(this.list, rail);
     this.hint = pickerNode("div", "hint");
     this.hint.setAttribute("role", "status");
-    this.browser.append(this.tabs, this.search, results, this.hint);
+    const searchRow = pickerNode("div", "emote-search-row");
+    searchRow.append(this.search);
+    if (tools.anchor && tools.mapping) searchRow.append(tools.mapping);
+    this.browser.append(this.tabs, searchRow, results, this.hint);
     this.channelBox = pickerNode("div", "pinned-channels");
     this.channelBox.hidden = true;
     this.preview = pickerNode("div", "item-preview");
@@ -64,6 +67,7 @@ class EmotePicker {
   }
 
   back() {
+    this.syncChannels = null;
     this.channelBox.hidden = true;
     this.channelBox.replaceChildren();
     this.browser.hidden = false;
@@ -115,6 +119,7 @@ class EmotePicker {
 
   refresh() {
     const settings = this.tools.emotes.settings;
+    this.syncChannels?.(settings.emoteChannels);
     if (settings.favoriteEmotes && !this.favoritesEnabled) this.readFavorites();
     this.favoritesEnabled = settings.favoriteEmotes;
     const sources = [["all", "Все", "Все источники"]];

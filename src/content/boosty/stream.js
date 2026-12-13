@@ -214,13 +214,13 @@ function startBoostyStream() {
     creator = name;
     if (!name) return;
     const key = "channel:" + name;
-    const [settings, mapping, cached] = await Promise.all([
-      BoostyChat.settings({channels:true}), chrome.storage.local.get(key),
-      chrome.runtime.sendMessage({type: "social.read", owner: name}).catch(function() { return ""; })
+    const autoKey = AuthorLinks.key(name);
+    const [settings, mapping] = await Promise.all([
+      BoostyChat.settings({channels:true}), chrome.storage.local.get([key, autoKey])
     ]);
     if (revision !== token) return;
     prefs = settings;
-    cachedChannel = BoostyChat.channel(cached);
+    cachedChannel = BoostyChat.channel(mapping[autoKey]);
     binding = typeof mapping[key] === "string" ? mapping[key] : "";
     routeReady = true;
     observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ["href", "class"]});
@@ -230,8 +230,10 @@ function startBoostyStream() {
   chrome.storage.onChanged.addListener(async function(changes, area) {
     if (area !== "local" || !creator) return;
     const key = "channel:" + creator;
-    if (!Object.hasOwn(changes, key) && !changes.emoteChannels && !hasPreferenceChanges(changes)) return;
+    const autoKey = AuthorLinks.key(creator);
+    if (!Object.hasOwn(changes, key) && !Object.hasOwn(changes, autoKey) && !changes.emoteChannels && !hasPreferenceChanges(changes)) return;
     if (!routeReady) { route(true); return; }
+    if (Object.hasOwn(changes, autoKey)) cachedChannel = BoostyChat.channel(changes[autoKey].newValue);
     if (Object.hasOwn(changes, key)) binding = changes[key].newValue || "";
     const token = ++settingsVersion;
     const routeToken = revision;

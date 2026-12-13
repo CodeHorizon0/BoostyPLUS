@@ -30,30 +30,9 @@ function respondAsync(promise, respond) {
   return true;
 }
 
-async function sessionChannel(message, sender) {
-  if (!sender.tab || sender.frameId !== 0) return null;
-  const page = new URL(sender.url);
-  if (page.origin !== "https://boosty.to") return null;
-  const owner = message.type === "social.save" ? BoostyChat.profileOwner(page.pathname) : BoostyChat.stream(page.pathname);
-  if (!owner || owner !== message.owner) return null;
-  const key = "authorSocial:" + owner;
-  if (message.type === "social.read") {
-    const stored = await chrome.storage.session.get(key);
-    return BoostyChat.channel(stored[key]);
-  }
-  if (message.channel === "") await chrome.storage.session.remove(key);
-  else if (typeof message.channel === "string" && BoostyChat.channel(message.channel) === message.channel) {
-    await chrome.storage.session.set({[key]: message.channel});
-  } else return null;
-  return true;
-}
-
 chrome.runtime.onMessage.addListener(function(message, sender, respond) {
   if (sender.id !== chrome.runtime.id || !message) return;
   if (message.type === "chat.insert") return respondAsync(insertInTwitch(message, sender), respond);
-  if (message.type === "social.save" || message.type === "social.read") {
-    return respondAsync(sessionChannel(message, sender), respond);
-  }
   if (message.type === "history.catalog" && sender.tab && sender.frameId === 0 && sender.origin === "https://boosty.to") {
     return respondAsync(historyCatalog(sender), respond);
   }

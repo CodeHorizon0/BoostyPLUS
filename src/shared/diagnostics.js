@@ -30,6 +30,7 @@ const Diagnostics = {
     "attachments.unconfirmed": "warn",
     "chat.twitch": "info",
     "channel.saved": "info",
+    "channel.autoSaved": "info",
     "channel.saveFailed": "warn",
     "catalog.cacheHit": "debug",
     "catalog.loaded": "info",

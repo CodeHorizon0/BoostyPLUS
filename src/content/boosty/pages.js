@@ -65,13 +65,18 @@ function activatePageEmotes() {
       if (/^\d{1,20}$/.test(user || "")) return "user/" + user;
       return fromLink(document.querySelector(dialogueHeader));
     }
-    const header = root.closest(post)?.querySelector(postLink);
+    const container = root.closest(post) || root;
+    const header = container.querySelector(postLink);
     if (header) {
       const link = new URL(header.href);
       const match = /^\/([\w.-]{1,100})\/posts\/[^/]+\/?$/.exec(link.pathname);
       if (link.origin === location.origin && match) return match[1].toLowerCase();
     }
-    return fromLink(root.querySelector(authorLink)) || pageOwner();
+    return fromLink(container.querySelector(authorLink)) || pageOwner();
+  }
+
+  function savedChannel(owner) {
+    return owner && prefs.autodetect ? BoostyChat.channel(locations[AuthorLinks.key(owner)]) : "";
   }
 
   function detectChannel(owner) {
@@ -80,6 +85,8 @@ function activatePageEmotes() {
       const header = document.querySelector(dialogueHeader);
       const contact = fromLink(header);
       if (contact && locations["channel:" + contact]) return BoostyChat.channel(locations["channel:" + contact]);
+      const saved = savedChannel(contact);
+      if (saved) return saved;
       const links = header?.querySelectorAll('a[href*="twitch.tv/"]') || [];
       const names = new Set();
       for (const link of links) {
@@ -88,7 +95,7 @@ function activatePageEmotes() {
       }
       return names.size === 1 ? names.values().next().value : "";
     }
-    return owner === pageOwner() ? AuthorLinks.detect(owner) : "";
+    return savedChannel(owner) || (owner === pageOwner() ? AuthorLinks.detect(owner) : "");
   }
 
   function editorEnabled(form) {
@@ -202,7 +209,7 @@ function activatePageEmotes() {
       }
       const owner = ownerOf(root);
       const binding = locations["channel:" + owner];
-      const automatic = direct || owner === pageOwner() ? detected : "";
+      const automatic = direct || owner === pageOwner() ? detected : savedChannel(owner);
       const channel = binding === "-" ? "" : BoostyChat.channel(binding) || automatic;
       const useRecent = direct && prefs.autodetect && !binding && !channel;
       view.emotes.configure(channel, direct ? {...prefs, history:true, useRecent, owner} : prefs);
@@ -256,6 +263,10 @@ function activatePageEmotes() {
     messages = targets.join(",");
   }
 
+  function isChannelKey(key) {
+    return key.startsWith("channel:") || AuthorLinks.isKey(key);
+  }
+
   async function load() {
     const token = ++revision;
     const settings = await BoostyChat.settings({channels:true});
@@ -274,13 +285,13 @@ function activatePageEmotes() {
     if (!active) return;
     const keys = await chrome.storage.local.get(null);
     if (token !== revision) return;
-    locations = Object.fromEntries(Object.entries(keys).filter(function([key]) { return key.startsWith("channel:"); }));
+    locations = Object.fromEntries(Object.entries(keys).filter(function([key]) { return isChannelKey(key); }));
     observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["href", "class", "contenteditable", "data-disabled"]});
     reconcile();
   }
 
   chrome.storage.onChanged.addListener(function(changes, area) {
-    if (area === "local" && (changes.emoteChannels || hasPreferenceChanges(changes) || Object.keys(changes).some(function(key) { return key.startsWith("channel:"); }))) load();
+    if (area === "local" && (changes.emoteChannels || hasPreferenceChanges(changes) || Object.keys(changes).some(isChannelKey))) load();
   });
   navigation.addEventListener("currententrychange", load);
   load();

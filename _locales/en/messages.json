@@ -198,72 +198,69 @@
     "message": "Use the gear in the picker to add channels."
   },
   "about_settings": {
-    "message": "Click the extension icon in your browser to open settings."
+    "message": "Settings"
   },
   "about_source": {
-    "message": "Source code"
+    "message": "GitHub"
   },
   "about_releases": {
     "message": "Releases"
   },
-  "about_features": {
-    "message": "Features"
-  },
   "about_chats": {
-    "message": "Live streams"
+    "message": "Live chat"
   },
   "about_chats_body": {
-    "message": "Switch between Boosty and Twitch without reloading the player. Use the creator’s social links or set the channel manually."
+    "message": "Switch between Boosty and Twitch chats while the stream keeps playing."
   },
   "about_emotes": {
     "message": "Emotes"
   },
   "about_emotes_body": {
-    "message": "Boosty, Twitch, 7TV, BTTV and FFZ. Search, favorites, overlays and up to 8 extra channels."
+    "message": "Find emotes from Boosty, Twitch, 7TV, BTTV and FFZ. Star your favorites."
   },
   "about_messages": {
-    "message": "Messages"
+    "message": "Channel emotes"
   },
   "about_messages_body": {
-    "message": "Emotes appear in message history. Open the smiley menu and choose \"Канал\" to link a channel."
-  },
-  "about_page": {
-    "message": "Pages"
-  },
-  "about_page_body": {
-    "message": "Seven location switches for emotes. Wide pages, compact chat and slim scrollbars."
+    "message": "Use the gear in the emote menu to add up to 8 Twitch channels."
   },
   "about_media": {
-    "message": "Media"
+    "message": "Video"
   },
   "about_media_body": {
-    "message": "Theater mode, picture-in-picture, preferred quality and resume playback. Rotate and flip photos."
+    "message": "Watch in a floating window or pick up where you left off."
   },
-  "about_browser": {
-    "message": "Browser"
+  "about_page": {
+    "message": "Page layout"
   },
-  "about_browser_body": {
-    "message": "Boosty exchange rates, update notifications and sync for settings and playback positions."
+  "about_page_body": {
+    "message": "Adjust the feed width, switch to compact chat or try theater mode."
+  },
+  "about_gallery": {
+    "message": "Photos"
+  },
+  "about_gallery_body": {
+    "message": "Rotate or flip photos right in the Boosty gallery."
   },
   "about_keys": {
     "message": "Shortcuts"
   },
   "about_paste": {
-    "message": "Files in DMs, images in comments"
+    "message": "Paste a file into a message or an image into a comment"
   },
   "about_complete": {
-    "message": "Complete an emote code"
+    "message": "Complete an emote name"
   },
   "about_native": {
-    "message": "Open the native Boosty picker"
+    "message": "Open the original Boosty emoji menu"
   },
   "about_smile": {
-    "message": "click smiley"
+    "message": "click the smiley"
   },
   "about_credits": {
     "message": "Based on"
   },
   "about_privacy": {
-    "message": "Emote codes are rendered locally. Catalog services never receive your messages."
+    "message": "Emote services never receive your message text."
   }
 }
