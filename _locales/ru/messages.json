@@ -301,5 +301,8 @@
   },
   "release_notification": {
     "message": "Вышла новая версия. Нажмите, чтобы открыть релиз на GitHub."
+  },
+  "refresh_boosty_tab": {
+    "message": "Boosty PLUS · Обновить вкладку для запуска новой версии"
   }
 }

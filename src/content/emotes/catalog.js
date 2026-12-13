@@ -19,9 +19,7 @@ function requestEmoteSet(channel, providers) {
   }
   if (catalogRequests.size >= 24) catalogRequests.delete(catalogRequests.keys().next().value);
   const entry = {expires:Date.now() + 900000};
-  entry.promise = chrome.runtime.sendMessage({type:"catalog", channel}).catch(function() {
-    return null;
-  }).then(function(result) {
+  entry.promise = PageSession.message({type:"catalog", channel}).then(function(result) {
     const partial = !result || result.partial;
     if (!result) Diagnostics.write("catalog.failed");
     else Diagnostics.write(partial ? "catalog.partial" : "catalog.loaded", result.entries.length);
@@ -55,10 +53,10 @@ async function getEmoteCatalog(channels, providers, local) {
 
 // No message text, contact identifiers or search terms leave the page.
 async function recentHistoryCodes() {
-  const entries = await chrome.runtime.sendMessage({type:"history.catalog"}).catch(function() { return null; });
-  if (!Array.isArray(entries)) return null;
+  const result = await PageSession.message({type:"history.catalog"});
+  if (!Array.isArray(result?.entries)) return {codes:null, partial:true};
   const codes = new Map();
-  for (const item of entries) codes.set(item.name, item);
+  for (const item of result.entries) codes.set(item.name, item);
   Diagnostics.write("history.cachedCodes", codes.size);
-  return codes;
+  return {codes, partial:result.partial};
 }

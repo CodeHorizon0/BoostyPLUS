@@ -12,7 +12,7 @@
   function processPage() {
     scheduled = false;
     const body = document.body;
-    if (!options || !body) return;
+    if (!options || !body || !PageSession.active()) return;
     injectFullLayout({fullLayout: options.widescreen, fullLayoutWidth: options.layoutWidth}, body);
     document.documentElement.toggleAttribute("data-bp-fixes", options.uiFixes);
     const theater = options.theater && /\/streams\/video_stream\/?$/.test(location.pathname);
@@ -56,19 +56,30 @@
     }
   }
 
-  async function loadOptions() {
+  const loadOptions = PageSession.task(async function loadLayout() {
     const token = ++revision;
     const latest = await BoostyChat.settings();
     if (token !== revision) return;
     options = latest;
     MessageAttachments.configure(options.pasteAttachments, options.pasteCommentImages);
     processPage();
-  }
+  });
 
   async function main() {
-    await Diagnostics.ready;
+    const [initial] = await Promise.all([BoostyChat.settings(), Diagnostics.ready, AuthorChannels.load()]);
+    if (!PageSession.active()) return;
+    PageSession.cleanup(function() {
+      revision++;
+      options = null;
+      MessageAttachments.configure(false, false);
+      HeaderLayout.configure(null, false);
+      releaseGalleries(false);
+      document.getElementById("bp-changelog")?.remove();
+      document.documentElement.removeAttribute("data-bp-fixes");
+      document.body?.classList.remove("bp-stream");
+    });
     startMediaRegistry();
-    AuthorLinks.watchProfile();
+    AuthorLinks.watchProfile(initial.autodetect);
     startBoostyStream();
     activatePageEmotes();
     BoostyPlus.patch("page.layout", function(patch) {
@@ -78,7 +89,9 @@
     chrome.storage.onChanged.addListener(function(changes, area) {
       if (area === "local" && hasPreferenceChanges(changes)) loadOptions();
     });
-    await loadOptions();
+    options = initial;
+    MessageAttachments.configure(options.pasteAttachments, options.pasteCommentImages);
+    processPage();
     Diagnostics.write("extension.ready");
   }
 

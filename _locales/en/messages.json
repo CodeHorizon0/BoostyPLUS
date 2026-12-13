@@ -301,5 +301,8 @@
   },
   "release_notification": {
     "message": "An update is available. Click to view the release on GitHub."
+  },
+  "refresh_boosty_tab": {
+    "message": "Boosty PLUS · Reload this tab to start the new version"
   }
 }

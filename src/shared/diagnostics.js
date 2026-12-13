@@ -11,6 +11,10 @@ const Diagnostics = {
     "popup.ready": "info",
     "patch.cleanupFailed": "warn",
     "startup.failed": "warn",
+    "page.taskFailed": "warn",
+    "page.requestFailed": "warn",
+    "page.reconnected": "info",
+    "page.reconnectFailed": "warn",
     "stream.mount": "info",
     "stream.unmount": "info",
     "chat.embedAttached": "info",
@@ -104,6 +108,12 @@ chrome.storage.onChanged.addListener(function(changes, area) {
     Diagnostics.level = validPreference("logLevel", changes.logLevel.newValue) ? changes.logLevel.newValue : BoostyChat.defaults.logLevel;
   }
 });
-Diagnostics.ready = chrome.storage.local.get("logLevel").then(function(stored) {
+Diagnostics.ready = (async function() {
+  let stored;
+  try {
+    stored = await chrome.storage.local.get("logLevel");
+  } catch {
+    return;
+  }
   if (!logSettingRevision && validPreference("logLevel", stored.logLevel)) Diagnostics.level = stored.logLevel;
-});
+})();

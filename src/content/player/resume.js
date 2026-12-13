@@ -60,21 +60,24 @@ class PlaybackBookmark {
     } catch { Diagnostics.write("player.storageFailed"); }
   }
 
-  save(force = false) {
-    if (!this.ready || !this.key) return;
+  async save(force = false) {
+    if (!this.ready || !this.key || !PageSession.active()) return;
     const player = this.media;
     const now = Date.now();
     if (!force && now - this.lastSave < 12000) return;
     if (!Number.isFinite(player.duration) || player.duration <= 60) return;
     this.lastSave = now;
     const seconds = Math.floor(player.currentTime);
-    let operation;
-    if (player.ended || seconds >= player.duration - 5) operation = chrome.storage.local.set({[this.key]: {seconds: 0, updated: now}});
-    else if (seconds >= 3) operation = chrome.storage.local.set({[this.key]: {seconds, updated: now}});
-    if (operation) {
-      operation.then(function() {
+    let position;
+    if (player.ended || seconds >= player.duration - 5) position = 0;
+    else if (seconds >= 3) position = seconds;
+    if (position !== undefined) {
+      try {
+        await chrome.storage.local.set({[this.key]: {seconds: position, updated: now}});
         if (force) Diagnostics.write("player.bookmarkSaved");
-      }, function() { Diagnostics.write("player.storageFailed"); });
+      } catch (error) {
+        if (!PageSession.disconnected(error)) Diagnostics.write("player.storageFailed");
+      }
     }
   }
 }

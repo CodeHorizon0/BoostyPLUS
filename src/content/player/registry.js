@@ -94,14 +94,14 @@ function startMediaRegistry() {
     }
   }
 
-  async function load() {
+  const load = PageSession.task(async function loadPlayerSettings() {
     const token = ++revision;
     const prefs = await BoostyChat.settings();
     if (token !== revision) return;
     settings = prefs;
     for (const player of players.values()) player.configure(settings);
     schedule();
-  }
+  });
 
   const observer = new MutationObserver(onMutation);
   function onNavigation() {
@@ -116,13 +116,20 @@ function startMediaRegistry() {
     schedule();
   }
 
-  navigation.addEventListener("currententrychange", onNavigation);
+  PageSession.cleanup(function() {
+    revision++;
+    skipMedia = true;
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    discover();
+  });
+  PageSession.listen(navigation, "currententrychange", onNavigation);
   onNavigation();
   // A custom element can attach a shadow root after insertion.
-  document.addEventListener("pointerdown", function(event) {
+  PageSession.listen(document, "pointerdown", function(event) {
     if (event.composedPath().some(function(node) { return node.matches?.(hostSelector); })) schedule();
   }, {capture:true, passive:true});
-  window.addEventListener("pagehide", function() {
+  PageSession.listen(window, "pagehide", function() {
     for (const player of players.values()) player.remember(true);
   });
   chrome.storage.onChanged.addListener(function(changes, area) {

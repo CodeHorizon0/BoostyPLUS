@@ -59,6 +59,7 @@ class ChatTools {
     if (EmoteCompletion.active === this) EmoteCompletion.active = null;
     this.menu?.destroy();
     this.menu = null;
+    this.refreshMapping = null;
     this.completion = null;
     this.panel.hidden = true;
     this.panel.replaceChildren();

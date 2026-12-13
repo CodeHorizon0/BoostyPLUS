@@ -130,19 +130,25 @@ async function catalogs(message, sender) {
   const result = await cached(name ? "channels/" + name : "global", providers);
   if (boosty && name && BoostyChat.stream(page.pathname) && settings.autodetect && settings.messageEmotes &&
       !settings.emoteChannels.includes(name) && result.entries.length) {
-    await rememberStreamSet(name, result);
+    await rememberStreamSet(name, result, providers);
   }
   return result;
 }
 
-// Keep public sets for this browser session, independently of the worker lifetime.
+// Only public logins survive a restart. Catalog images and message text are never persisted.
 let lastSavedSet = null;
 let savingSets = Promise.resolve();
 
-function rememberStreamSet(channel, result) {
+function recentNames(names) {
+  return BoostyChat.pinnedChannels(names).slice(0, 3);
+}
+
+function rememberStreamSet(channel, result, providers) {
   savingSets = savingSets.then(async function() {
     if (lastSavedSet === result) return;
-    const {streamSets = []} = await chrome.storage.session.get("streamSets");
+    const [{streamSets = []}, {recentStreamChannels}] = await Promise.all([
+      chrome.storage.session.get("streamSets"), chrome.storage.local.get("recentStreamChannels")
+    ]);
     const entries = [];
     let size = 0;
     for (const item of result.entries) {
@@ -151,20 +157,34 @@ function rememberStreamSet(channel, result) {
       entries.push(item);
     }
     const others = streamSets.filter(function(set) { return set.channel !== channel; });
-    await chrome.storage.session.set({streamSets:[{channel, entries}, ...others.slice(0, 2)]});
+    const set = {channel, entries, providers, until:Date.now() + (result.partial ? 60000 : ttl)};
+    await chrome.storage.session.set({streamSets:[set, ...others.slice(0, 2)]});
+    const names = [channel, ...recentNames(recentStreamChannels), ...others.map(function(item) { return item.channel; })];
+    await chrome.storage.local.set({recentStreamChannels:recentNames(names)});
     lastSavedSet = result;
   }).catch(function() { Diagnostics.write("history.cacheFailed"); });
   return savingSets;
 }
 
 async function historyCatalog(sender) {
-  if (!BoostyChat.messages(new URL(sender.url).pathname)) return [];
-  const settings = await BoostyChat.settings();
-  if (!settings.messageEmotes || !settings.autodetect) return [];
+  if (!BoostyChat.messages(new URL(sender.url).pathname)) return null;
+  const settings = await BoostyChat.settings({channels:true});
+  if (!settings.messageEmotes || !settings.autodetect) return null;
+  const providers = BoostyChat.providers.filter(function(provider) { return settings[provider]; });
+  if (!providers.length) return null;
   await savingSets;
-  const {streamSets = []} = await chrome.storage.session.get("streamSets");
+  const [{streamSets = []}, {recentStreamChannels}] = await Promise.all([
+    chrome.storage.session.get("streamSets"), chrome.storage.local.get("recentStreamChannels")
+  ]);
+  const names = recentNames(recentStreamChannels ?? streamSets.map(function(set) { return set.channel; }));
+  const channels = names.filter(function(name) { return !settings.emoteChannels.includes(name); });
+  const sets = await Promise.all(channels.map(function(name) {
+    const saved = streamSets.find(function(set) { return set.channel === name; });
+    if (saved?.until > Date.now() && providers.every(function(id) { return saved.providers.includes(id); })) return saved;
+    return cached("channels/" + name, providers);
+  }));
   const codes = new Map();
-  for (const set of streamSets) {
+  for (const set of sets) {
     for (const item of set.entries) {
       if (!settings[item.provider]) continue;
       const previous = codes.get(item.name);
@@ -172,5 +192,6 @@ async function historyCatalog(sender) {
       else if (previous?.src !== item.src) codes.set(item.name, null);
     }
   }
-  return Array.from(codes.values()).filter(Boolean);
+  const entries = Array.from(codes.values()).filter(Boolean);
+  return {entries, partial:sets.some(function(set) { return set.partial; })};
 }

@@ -35,9 +35,7 @@ function showChannelSettings(tools, owner, binding, detect, onSave) {
     }
     save.disabled = true;
     try {
-      const key = "channel:" + owner;
-      if (value) await chrome.storage.local.set({[key]: value});
-      else await chrome.storage.local.remove(key);
+      await AuthorChannels.setBinding(owner, value);
       Diagnostics.write("channel.saved");
       if (tools.panel.contains(save)) onSave(value);
     } catch {
@@ -50,6 +48,7 @@ function showChannelSettings(tools, owner, binding, detect, onSave) {
     if (event.isTrusted && event.key === "Enter" && !save.disabled) saveBinding();
   });
   save.className = "save";
+  tools.refreshMapping = describe;
   mode.addEventListener("change", describe);
   tools.panel.append(label, field, hint, save);
   describe();

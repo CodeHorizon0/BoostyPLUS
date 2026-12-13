@@ -32,6 +32,7 @@ const MessageAttachments = (function() {
   }
 
   function showHint(code) {
+    if (!PageSession.active()) return;
     Diagnostics.write(code);
     notice?.remove();
     const keys = {

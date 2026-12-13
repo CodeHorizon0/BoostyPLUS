@@ -8,7 +8,6 @@ function startBoostyStream() {
   let creator = "";
   let prefs;
   let binding = "";
-  let cachedChannel = "";
   let channel = "";
   let channelSource = "";
   let chat = null;
@@ -22,7 +21,7 @@ function startBoostyStream() {
   const observer = new MutationObserver(onPageChange);
 
   function detect() {
-    return prefs.autodetect ? AuthorLinks.detect(creator, cachedChannel) : "";
+    return prefs.autodetect ? AuthorChannels.saved(creator) || AuthorLinks.detect(creator) : "";
   }
 
   function currentChannel() {
@@ -73,8 +72,7 @@ function startBoostyStream() {
   }
 
   function insertInEmbed(item) {
-    return chrome.runtime.sendMessage({type: "chat.insert", instance, code: item.name})
-      .catch(function() { return false; });
+    return PageSession.message({type: "chat.insert", instance, code: item.name});
   }
 
   function updateBar() {
@@ -151,6 +149,7 @@ function startBoostyStream() {
 
   function refresh() {
     if (!chat) return;
+    binding = AuthorChannels.binding(creator);
     const name = currentChannel();
     if (frameBox && (channel !== name || !prefs.switcher)) switchChat(false);
     let source = "channel.unresolved";
@@ -162,6 +161,7 @@ function startBoostyStream() {
     chat.toggleAttribute("data-bc-compact", prefs.compact);
     document.documentElement.toggleAttribute("data-bc-wide", prefs.compact);
     updateBar();
+    tools.refreshMapping?.();
   }
 
   function mount() {
@@ -201,7 +201,7 @@ function startBoostyStream() {
     }
   }
 
-  async function route(force = false) {
+  const route = PageSession.task(async function loadStream(force = false) {
     const name = BoostyChat.stream(location.pathname);
     if (!force && name === creator) return;
     const token = ++revision;
@@ -213,35 +213,34 @@ function startBoostyStream() {
     document.documentElement.removeAttribute("data-bc-wide");
     creator = name;
     if (!name) return;
-    const key = "channel:" + name;
-    const autoKey = AuthorLinks.key(name);
-    const [settings, mapping] = await Promise.all([
-      BoostyChat.settings({channels:true}), chrome.storage.local.get([key, autoKey])
-    ]);
+    const settings = await BoostyChat.settings({channels:true});
     if (revision !== token) return;
     prefs = settings;
-    cachedChannel = BoostyChat.channel(mapping[autoKey]);
-    binding = typeof mapping[key] === "string" ? mapping[key] : "";
     routeReady = true;
     observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ["href", "class"]});
     mount();
-  }
+  });
+  PageSession.cleanup(function() {
+    revision++;
+    observer.disconnect();
+    cancelAnimationFrame(scanFrame);
+    detach();
+    document.documentElement.removeAttribute("data-bc-wide");
+  });
+  AuthorChannels.subscribe(function(owner) {
+    if (routeReady && creator === owner) refresh();
+  });
   let settingsVersion = 0;
-  chrome.storage.onChanged.addListener(async function(changes, area) {
-    if (area !== "local" || !creator) return;
-    const key = "channel:" + creator;
-    const autoKey = AuthorLinks.key(creator);
-    if (!Object.hasOwn(changes, key) && !Object.hasOwn(changes, autoKey) && !changes.emoteChannels && !hasPreferenceChanges(changes)) return;
+  chrome.storage.onChanged.addListener(PageSession.task(async function(changes, area) {
+    if (area !== "local" || !creator || (!changes.emoteChannels && !hasPreferenceChanges(changes))) return;
     if (!routeReady) { route(true); return; }
-    if (Object.hasOwn(changes, autoKey)) cachedChannel = BoostyChat.channel(changes[autoKey].newValue);
-    if (Object.hasOwn(changes, key)) binding = changes[key].newValue || "";
     const token = ++settingsVersion;
     const routeToken = revision;
     const settings = await BoostyChat.settings({channels:true});
     if (routeToken !== revision || token !== settingsVersion) return;
     prefs = settings;
     refresh();
-  });
-  navigation.addEventListener("currententrychange", function() { route(); });
+  }));
+  PageSession.listen(navigation, "currententrychange", function() { route(); });
   route();
 }

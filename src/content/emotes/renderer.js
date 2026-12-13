@@ -19,6 +19,7 @@ class EmoteChat {
     this.retry = 0;
     this.key = null;
     this.observer = new MutationObserver(this.changed.bind(this));
+    this.loadCatalog = PageSession.task(this.loadCatalog.bind(this));
   }
 
   configure(channel, settings, force = false) {
@@ -39,15 +40,21 @@ class EmoteChat {
     const local = this.settings.boosty ? localBoostyEmotes : emptyCatalog;
     this.install(local, providers.length ? "Загрузка каталога…" : "", []);
     if (!providers.length) return;
-    const [result, recent] = await Promise.all([
-      getEmoteCatalog(channels, providers, local),
-      this.settings.useRecent ? recentHistoryCodes() : null
-    ]);
-    if (this.version !== generation) return;
+    const history = this.settings.useRecent ? recentHistoryCodes() : null;
+    const result = await getEmoteCatalog(channels, providers, local);
+    if (this.version !== generation || !PageSession.active()) return;
     if (this.settings.history) Diagnostics.write("history.channelSets", channels.length);
-    this.historyCodes = recent;
-    this.install(result.catalog, result.partial ? "Часть каталога недоступна" : "", result.sets);
-    if (result.partial) this.retry = setTimeout(this.configure.bind(this, this.channel, this.settings, true), 65000);
+    const status = result.partial ? "Часть каталога недоступна" : "";
+    this.install(result.catalog, status, result.sets);
+    const recent = await history;
+    if (this.version !== generation || !PageSession.active()) return;
+    if (recent?.codes?.size) {
+      this.historyCodes = recent.codes;
+      this.install(result.catalog, status, result.sets);
+    }
+    if (result.partial || recent?.partial) {
+      this.retry = setTimeout(this.configure.bind(this, this.channel, this.settings, true), 65000);
+    }
   }
 
   install(catalog, status, sets) {
@@ -133,7 +140,8 @@ class EmoteChat {
     for (const record of records) {
       if (record.type === "attributes") {
         // Virtualized rows can receive their message class after the text.
-        if (record.target.matches(this.selector) || record.target.id.startsWith("message:")) this.enqueue(record.target);
+        if (record.target.matches(this.selector) || record.target.id.startsWith("message:") ||
+            record.target.matches('[class*="DialogueMessageWrapper-scss--module_message_"]')) this.enqueue(record.target);
         continue;
       }
       if (record.type === "characterData") {

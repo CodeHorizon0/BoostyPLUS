@@ -1,23 +1,30 @@
 "use strict";
 
 const AuthorLinks = (function() {
-  const card = '[class*="AuthorCard-scss--module_root_"]';
+  const card = '[class*="AuthorCard-scss--module_root_"],[class*="AuthorCard-scss--module_block_"]';
   const about = '[class*="AboutAuthor-scss--module_content"],[class*="AuthorCard-scss--module_description_"],[class*="BlogDescription-scss--module_root_"]';
   const stream = '[class*="AboutStream-scss--module_description_"],[class*="StreamPanel-scss--module_author_"]';
   const social = '[class*="AuthorCard-scss--module_socialLinks_"],' +
     ':is(' + card + ',' + about + ',' + stream + ') [class*="SocialLinks-scss--module_root_"]';
-  const areas = [social, about, stream].join(",");
+  const areas = [card, social, about, stream].join(",");
   const excluded = '[class*="Chat-scss--module_root_"],[class*="Post-scss--module_root_"],[class*="CommentView"],' +
     '[class*="Dialogue"],[class*="Recommendation"],[contenteditable="true"],button,script,style';
   const seen = new WeakMap();
-  const prefix = "authorSocial:";
-
-  function key(owner) {
-    return prefix + owner;
-  }
-
-  function isKey(name) {
-    return name.startsWith(prefix);
+  let lastEvidence = "";
+  function userId(root) {
+    if (!root) return "";
+    const explicit = root.getAttribute("data-user-id");
+    if (/^\d{1,20}$/.test(explicit || "")) return explicit;
+    const ids = new Set();
+    for (const img of root.querySelectorAll('img[src*="/user/"]')) {
+      if (img.closest('[class*="SocialLinks"],[class*="Recommendation"],[class*="Post-scss--module_root_"]')) continue;
+      let url;
+      try { url = new URL(img.src); } catch { continue; }
+      if (url.origin !== "https://images.boosty.to") continue;
+      const match = /^\/user\/(\d{1,20})\/avatar\/?$/.exec(url.pathname);
+      if (match) ids.add(match[1]);
+    }
+    return unique(ids);
   }
 
   function parseLink(value) {
@@ -52,16 +59,30 @@ const AuthorLinks = (function() {
     return true;
   }
 
+  function matchesOwner(container, owner) {
+    if (container.closest(excluded)) return false;
+    const profile = container.querySelector('a[href^="/"][class*="authorName" i],a[href^="/"][class*="avatar" i]');
+    if (!profile) return true;
+    try {
+      const url = new URL(profile.href);
+      return url.origin === location.origin && BoostyChat.profileOwner(url.pathname) === owner;
+    } catch { return false; }
+  }
+
+  function profileId(owner) {
+    const cards = document.querySelectorAll(card);
+    return cards.length === 1 && matchesOwner(cards[0], owner) ? userId(cards[0]) : "";
+  }
+
   function collect(selector, owner, includeText = false) {
     const names = new Set();
+    const ids = new Set();
     for (const area of document.querySelectorAll(selector)) {
       if (area.closest(excluded)) continue;
-      const profile = area.closest(card)?.querySelector('a[href][class*="authorName" i],a[href][class*="avatar" i]');
-      if (profile) {
-        let url;
-        try { url = new URL(profile.href); } catch { continue; }
-        if (url.origin !== location.origin || BoostyChat.profileOwner(url.pathname) !== owner) continue;
-      }
+      const container = area.closest(card);
+      if (container && !matchesOwner(container, owner)) continue;
+      const id = userId(container);
+      const before = names.size;
       for (const link of area.querySelectorAll("a[href]")) {
         if (link.closest(excluded)) continue;
         const href = link.getAttribute("href");
@@ -69,6 +90,7 @@ const AuthorLinks = (function() {
         const login = parseLink(href.startsWith("//") ? link.href : href);
         if (login) names.add(login);
       }
+      if (id && names.size > before) ids.add(id);
       if (!includeText) continue;
       const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
@@ -76,23 +98,38 @@ const AuthorLinks = (function() {
         if (!/twitch|твич/i.test(node.data) || node.parentElement.closest("a," + excluded)) continue;
         if (belongsTo(node, node.data, owner)) parseText(node.data, names);
       }
+      if (id && names.size > before) ids.add(id);
     }
-    return names;
+    return {names, id:unique(ids)};
   }
 
   function unique(names) {
     return names.size === 1 ? names.values().next().value : "";
   }
 
-  function detect(owner, cached = "") {
-    if (!owner || owner !== location.pathname.split("/")[1]?.toLowerCase()) return "";
-    // Track both sources even when one wins. Either can outlive the old route.
+  function detect(owner) {
+    if (!owner || owner !== BoostyChat.author(location.pathname)) return "";
+    const profile = BoostyChat.profileOwner(location.pathname);
     const linked = collect(social, owner);
     const description = collect(about, owner, true);
-    if (cached) return cached;
-    if (linked.size) return unique(linked);
-    if (description.size) return unique(description);
-    return BoostyChat.stream(location.pathname) ? unique(collect(stream, owner, true)) : "";
+    const found = linked.names.size ? linked : description;
+    const login = unique(found.names);
+    const saved = AuthorChannels.saved(owner);
+    const isStream = BoostyChat.stream(location.pathname);
+    if (login && !isStream && (profile || !saved || saved === login)) {
+      const source = profile ? (linked.names.size ? "social" : "description") : "card";
+      const id = found.id || (profile ? profileId(owner) : "");
+      // A stale tab must not re-save its unchanged DOM over a newer discovery.
+      const evidence = [owner, source, login, id].join("|");
+      if (evidence !== lastEvidence || !saved) {
+        lastEvidence = evidence;
+        void AuthorChannels.remember(owner, login, source, id);
+      }
+    }
+    const current = AuthorChannels.saved(owner);
+    if (current) return current;
+    if (found.names.size) return login;
+    return isStream ? unique(collect(stream, owner, true).names) : "";
   }
 
   function changed(records) {
@@ -106,54 +143,35 @@ const AuthorLinks = (function() {
     return false;
   }
 
-  function watchProfile() {
-    let owner = "";
-    let frame = 0;
-    let revision = 0;
-    let last = "";
+  function watchProfile(enabled) {
+    function scan() {
+      const owner = BoostyChat.author(location.pathname);
+      if (enabled && owner && !BoostyChat.stream(location.pathname) && PageSession.active()) detect(owner);
+    }
+
+    // A background tab may not get an animation frame before Boosty changes routes.
     const observer = new MutationObserver(function(records) {
-      if (!frame && changed(records)) frame = requestAnimationFrame(save);
+      if (changed(records)) scan();
     });
-
-    async function save() {
-      frame = 0;
-      if (!owner || owner !== BoostyChat.profileOwner(location.pathname)) return;
-      const channel = detect(owner);
-      if (!channel || channel === last) return;
-      const token = revision;
-      last = channel;
-      try {
-        await chrome.storage.local.set({[key(owner)]:channel});
-        Diagnostics.write("channel.autoSaved");
-      } catch {
-        if (revision === token && last === channel) last = "";
-        Diagnostics.write("channel.saveFailed");
-      }
-    }
-
-    async function route() {
-      const token = ++revision;
+    function route() {
       observer.disconnect();
-      cancelAnimationFrame(frame);
-      frame = 0;
-      owner = BoostyChat.profileOwner(location.pathname);
-      if (!owner) return;
-      const name = key(owner);
-      const [prefs, stored] = await Promise.all([BoostyChat.settings(), chrome.storage.local.get(name)]);
-      if (revision !== token || !prefs.autodetect) return;
-      last = BoostyChat.channel(stored[name]);
+      if (!enabled || !BoostyChat.author(location.pathname) || BoostyChat.stream(location.pathname)) return;
       observer.observe(document.body, {
-        subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["href", "class"]
+        subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:["href", "class", "src", "data-user-id"]
       });
-      save();
+      scan();
     }
-
     chrome.storage.onChanged.addListener(function(changes, area) {
-      if (area === "local" && Object.hasOwn(changes, "autodetect")) route();
+      if (area !== "local" || !changes.autodetect || !PageSession.active()) return;
+      enabled = changes.autodetect.newValue !== false;
+      route();
     });
-    navigation.addEventListener("currententrychange", route);
+    PageSession.cleanup(function() { observer.disconnect(); });
+    PageSession.listen(navigation, "navigate", scan);
+    PageSession.listen(navigation, "currententrychange", route);
+    PageSession.listen(window, "pagehide", scan);
     route();
   }
 
-  return {key, isKey, detect, changed, watchProfile};
+  return {detect, changed, watchProfile, userId};
 })();

@@ -41,7 +41,7 @@
     preview.style.top = Math.max(4, above >= 4 ? above : below) + "px";
   }
 
-  document.addEventListener("pointerover", function(event) {
+  PageSession.listen(document, "pointerover", function(event) {
     if (event.pointerType !== "mouse" || !renderedImages.has(event.target)) return;
     const stack = event.target.closest(".bc-emote");
     if (!stack || stack === active) return;
@@ -49,10 +49,11 @@
     active = stack;
     timer = setTimeout(show, 220);
   });
-  document.addEventListener("pointerout", function(event) {
+  PageSession.listen(document, "pointerout", function(event) {
     if (active && !active.contains(event.relatedTarget)) close();
   });
-  document.addEventListener("scroll", close, {capture:true, passive:true});
-  window.addEventListener("resize", close);
-  window.addEventListener("blur", close);
+  PageSession.listen(document, "scroll", close, {capture:true, passive:true});
+  PageSession.listen(window, "resize", close);
+  PageSession.listen(window, "blur", close);
+  PageSession.cleanup(close);
 })();

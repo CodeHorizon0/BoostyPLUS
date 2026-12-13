@@ -70,12 +70,12 @@ const EmoteCompletion = {
   }
 };
 
-document.addEventListener("input", function(event) {
+PageSession.listen(document, "input", function(event) {
   if (event.isComposing || !event.target.matches?.("textarea,input,[contenteditable=true]")) return;
   const tools = EmoteCompletion.owner(event.target);
   if (!tools || !EmoteCompletion.suggest(tools, event.target, true)) EmoteCompletion.active?.close();
 });
-document.addEventListener("keydown", function(event) {
+PageSession.listen(document, "keydown", function(event) {
   if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
   const editor = event.target;
   let tools = EmoteCompletion.active;
@@ -95,4 +95,4 @@ document.addEventListener("keydown", function(event) {
     selection.index = (selection.index + (event.key === "ArrowUp" ? -1 : 1) + length) % length;
     for (const [index, button] of Array.from(tools.panel.children).entries()) button.setAttribute("aria-pressed", String(index === selection.index));
   } else if (event.key === "Escape" || ["Home","End","ArrowLeft","ArrowRight","Enter"].includes(event.key)) tools.close();
-}, true);
+}, {capture:true});

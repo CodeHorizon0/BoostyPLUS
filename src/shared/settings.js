@@ -41,15 +41,22 @@ const BoostyChat = {
     return /^[a-z0-9_]{1,25}$/.test(name) && !reserved.includes(name) ? name : "";
   },
 
+  author(path) {
+    let owner;
+    try {
+      owner = decodeURIComponent(path.split("/")[1] || "").normalize("NFC").toLowerCase();
+    } catch { return ""; }
+    if (!/^[\p{L}\d_.-]{1,100}$/u.test(owner) || owner === "." || owner === "..") return "";
+    const reserved = ["app", "feed", "settings", "search", "login", "subscriptions", "messages"];
+    return reserved.includes(owner) ? "" : owner;
+  },
+
   profileOwner(path) {
-    const match = /^\/([a-z0-9_.-]{1,100})\/?$/i.exec(path);
-    if (!match || ["app", "feed", "settings", "search", "login", "subscriptions"].includes(match[1].toLowerCase())) return "";
-    return match[1].toLowerCase();
+    return /^\/[^/]+\/?$/.test(path) ? BoostyChat.author(path) : "";
   },
 
   stream(path) {
-    const match = /^\/([a-z0-9_.-]{1,100})\/streams\/(?:video_stream|only-chat)\/?$/i.exec(path);
-    return match ? match[1].toLowerCase() : "";
+    return /^\/[^/]+\/streams\/(?:video_stream(?:\/chat)?|only-chat)\/?$/i.test(path) ? BoostyChat.author(path) : "";
   },
 
   messages(path) {

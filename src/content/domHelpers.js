@@ -27,7 +27,7 @@ function injectFullLayout(options, body) {
 function injectExtensionIconInTopMenu(menu) {
   if (menu.querySelector("#bp-changelog")) return;
   const button = uiButton("PLUS", function() {
-    chrome.runtime.sendMessage({type:"openAbout"});
+    void PageSession.message({type:"openAbout"});
   }, chrome.i18n.getMessage("about_title") || "О расширении Boosty PLUS");
   button.id = "bp-changelog";
   menu.append(button);

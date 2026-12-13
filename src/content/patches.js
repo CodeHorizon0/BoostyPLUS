@@ -116,5 +116,9 @@ const BoostyPlus = (function() {
     return dispose;
   }
 
+  PageSession.cleanup(function() {
+    const registry = mounts.get(document);
+    if (registry) for (const dispose of registry.values()) dispose();
+  });
   return Object.freeze({css, patch});
 })();

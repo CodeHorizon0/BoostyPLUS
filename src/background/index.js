@@ -1,7 +1,7 @@
 "use strict";
 
 importScripts("../shared/settings.js", "../shared/diagnostics.js", "ffz.js", "catalog.js", "preferences.js", "rates.js", "chat-input.js",
-  "../shared/releases.js", "releases.js");
+  "../shared/releases.js", "releases.js", "reconnect.js");
 
 const popupUrl = chrome.runtime.getURL("src/popup/index.html");
 

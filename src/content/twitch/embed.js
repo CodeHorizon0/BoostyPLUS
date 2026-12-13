@@ -29,7 +29,7 @@
 
   document.documentElement.toggleAttribute("data-bp-dark", new URLSearchParams(location.search).has("darkpopout"));
   let savedRange;
-  document.addEventListener("selectionchange", function() {
+  PageSession.listen(document, "selectionchange", function() {
     const input = editor();
     if (!prefs?.twitchEmotes || !input?.isContentEditable) return;
     const selection = document.getSelection();
@@ -80,7 +80,7 @@
     frame = requestAnimationFrame(refresh);
   }
 
-  async function load() {
+  const load = PageSession.task(async function loadEmbed() {
     const token = ++version;
     const next = await BoostyChat.settings({channels:true});
     if (token !== version) return;
@@ -89,8 +89,16 @@
     document.documentElement.toggleAttribute("data-bp-picker", prefs.twitchEmotes && prefs.picker && ["boosty", ...BoostyChat.providers].some(function(id) { return prefs[id]; }));
     document.documentElement.toggleAttribute("data-bp-scrollbars", prefs.uiFixes);
     refresh();
-  }
-  new MutationObserver(schedule).observe(document.body, {childList: true, subtree: true});
+  });
+  const observer = new MutationObserver(schedule);
+  PageSession.cleanup(function() {
+    version++;
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    tools?.destroy();
+    emotes?.destroy();
+  });
+  observer.observe(document.body, {childList: true, subtree: true});
   chrome.storage.onChanged.addListener(function(changes, area) {
     if (area === "local" && (changes.emoteChannels || hasPreferenceChanges(changes))) load();
   });
