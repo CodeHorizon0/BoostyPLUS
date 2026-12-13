@@ -9,6 +9,8 @@
   <script defer src="../shared/localize.js"></script>
   <script defer src="../shared/settings.js"></script>
   <script defer src="../shared/diagnostics.js"></script>
+  <script defer src="../shared/releases.js"></script>
+  <script defer src="releases.js"></script>
   <script defer src="layout.js"></script>
   <script defer src="rates.js"></script>
   <script defer src="settings.js"></script>
@@ -16,7 +18,7 @@
 </head>
 <body>
 <main>
-  <header><img src="../../public/icons/icon48.png" width="28" height="28" alt=""><h1>Boosty <b>PLUS</b></h1><small id="version"></small><a href="../about/index.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7.5v.5"/></svg><span data-locale="about_link">О расширении</span></a></header>
+  <header><img src="../../public/icons/icon48.png" width="28" height="28" alt=""><h1>Boosty <b>PLUS</b></h1><small id="version"></small><a id="release-shortcut" target="_blank" rel="noopener noreferrer" hidden></a><a href="../about/index.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7.5v.5"/></svg><span data-locale="about_link">О расширении</span></a></header>
   <div role="tablist" aria-label="Boosty PLUS">
     <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z M8 9h8 M8 13h5"/></svg><span data-locale="tab_chat">Чат</span></button>
     <button role="tab" id="tab-emotes" aria-controls="panel-emotes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9v1 M15 9v1"/></svg><span data-locale="tab_emotes">Эмоуты</span></button>
@@ -95,10 +97,21 @@
     </div>
   </section>
   <section role="tabpanel" id="panel-options" aria-labelledby="tab-options" tabindex="0" hidden>
-    <div role="group" class="group" aria-labelledby="group-browser">
-      <h2 id="group-browser" data-locale="browser">Браузер</h2>
+    <div role="group" class="group" aria-labelledby="group-updates">
+      <h2 id="group-updates"><span data-locale="release_title">Обновления GitHub</span> <small id="release-installed" hidden></small></h2>
+      <div class="release-row">
+        <div>
+          <a id="release-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          <div id="release-status" role="status"></div>
+        </div>
+        <button id="release-check" type="button" data-locale="release_check">Проверить</button>
+      </div>
+      <label><span data-locale="label_autoUpdates">Проверять каждые 12 часов</span><input type="checkbox" id="autoUpdates"></label>
       <label><span data-locale="label_updateBadge">Метка обновления на значке</span><input type="checkbox" id="updateBadge"></label>
       <label><span data-locale="label_desktopUpdates">Уведомления об обновлениях</span><input type="checkbox" id="desktopUpdates"></label>
+    </div>
+    <div role="group" class="group" aria-labelledby="group-browser">
+      <h2 id="group-browser" data-locale="browser">Браузер</h2>
       <label><span data-locale="label_sync">Синхронизация настроек и позиций</span><input type="checkbox" id="sync"></label>
     </div>
     <div role="group" class="group" aria-labelledby="group-diagnostics">

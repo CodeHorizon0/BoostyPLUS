@@ -69,6 +69,5 @@ async function openSettings() {
     } catch { sync.checked = !sync.checked; showFailure(); }
     finally { sync.disabled = false; }
   });
-  await chrome.action.setBadgeText({text:""});
 }
 

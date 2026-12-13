@@ -262,5 +262,44 @@
   },
   "about_privacy": {
     "message": "Сервисы эмоутов не получают текст переписки."
+  },
+  "release_title": {
+    "message": "Обновления GitHub"
+  },
+  "release_check": {
+    "message": "Проверить"
+  },
+  "label_autoUpdates": {
+    "message": "Проверять каждые 12 часов"
+  },
+  "release_idle": {
+    "message": "Проверок ещё не было"
+  },
+  "release_checking": {
+    "message": "Проверяем GitHub…"
+  },
+  "release_available": {
+    "message": "Открыть релиз $1"
+  },
+  "release_current": {
+    "message": "Обновлений нет · $1"
+  },
+  "release_checked": {
+    "message": "Проверено $1"
+  },
+  "release_missing": {
+    "message": "Нет доступных релизов"
+  },
+  "release_invalid": {
+    "message": "Не удалось определить версию"
+  },
+  "release_limited": {
+    "message": "Лимит GitHub. Повторите позже"
+  },
+  "release_offline": {
+    "message": "Не удалось проверить GitHub"
+  },
+  "release_notification": {
+    "message": "Вышла новая версия. Нажмите, чтобы открыть релиз на GitHub."
   }
 }

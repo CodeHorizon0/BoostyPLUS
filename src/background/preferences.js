@@ -12,7 +12,7 @@ function queueSync(operation) {
 }
 
 function sharedPreference(key) {
-  return key !== "logLevel" && Object.hasOwn(BoostyChat.defaults, key);
+  return key !== "logLevel" && key !== "autoUpdates" && Object.hasOwn(BoostyChat.defaults, key);
 }
 
 function isBookmark(value) {

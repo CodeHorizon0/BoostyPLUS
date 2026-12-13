@@ -26,7 +26,22 @@ Use Chrome, Edge or another desktop browser based on Chromium 120 or later.
 
 Click **Boosty PLUS** in your browser's extensions menu to change settings. The **PLUS** button on Boosty opens a quick guide.
 
-**To update**, extract the new version into the same folder and replace the old files. On the extensions page, click the reload icon on the Boosty PLUS card, then refresh your Boosty tabs.
+## Updates
+
+Boosty PLUS checks [GitHub Releases](https://github.com/CodeHorizon0/BoostyPLUS/releases) on installation and every 12 hours while the browser is running. A **NEW** badge appears when a newer version is available. To check manually, open **Settings → GitHub releases → Check now**. You can also disable automatic checks, hide the badge or enable desktop notifications.
+
+1. Click the new version number with the arrow and download the ZIP from the release page.
+2. Extract the files into the same folder and replace the old files. Keep `manifest.json` in the same location.
+3. Click the reload icon on the Boosty PLUS card on the extensions page, then refresh your Boosty tabs.
+
+The extension only checks for updates. You choose when to download and install them.
+
+<details>
+<summary>Which releases does the extension detect?</summary>
+
+The checker reads the public release marked **Latest** in **CodeHorizon0/BoostyPLUS**. The tag, for example `v1.9.8` or `1.9.8`, should match the version inside the ZIP and be higher than the installed version. The release title and ZIP name do not affect detection. Drafts and prereleases are ignored.
+
+</details>
 
 ## Common questions
 
@@ -55,6 +70,8 @@ Press **Tab** to complete an emote name. **Shift + click** the smiley to open th
 
 <details>
 <summary>What data does the extension use?</summary>
+
+Update checks request release information from api.github.com without sending usernames, preferences or messages. The automatic check setting stays on this device.
 
 Message text is processed in your browser. The extension sends public Twitch usernames to tEmotes and FFZ to load emote sets. Twitch chat opens when you switch to it.
 

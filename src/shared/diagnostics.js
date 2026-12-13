@@ -59,6 +59,11 @@ const Diagnostics = {
     ...Object.fromEntries(Object.keys(BoostyChat.defaults).map(function(key) {
       return ["settings.saved." + key, "info"];
     })),
+    "updates.checking": "info",
+    "updates.available": "info",
+    "updates.current": "info",
+    "updates.failed": "warn",
+    "notifications.failed": "warn",
     "notifications.enabled": "info",
     "notifications.disabled": "info",
     "notifications.denied": "warn",

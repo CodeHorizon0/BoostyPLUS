@@ -1,6 +1,7 @@
 "use strict";
 
-importScripts("../shared/settings.js", "../shared/diagnostics.js", "ffz.js", "catalog.js", "preferences.js", "rates.js", "chat-input.js");
+importScripts("../shared/settings.js", "../shared/diagnostics.js", "ffz.js", "catalog.js", "preferences.js", "rates.js", "chat-input.js",
+  "../shared/releases.js", "releases.js");
 
 const popupUrl = chrome.runtime.getURL("src/popup/index.html");
 
@@ -50,26 +51,7 @@ chrome.runtime.onMessage.addListener(function(message, sender, respond) {
     return respondAsync(chrome.tabs.create({url: chrome.runtime.getURL("src/about/index.html"), openerTabId: sender.tab.id}), respond);
   }
   if (sender.url !== popupUrl) return;
+  if (message.type === "updates.check") return respondAsync(checkRelease(true), respond);
   if (message.type === "rates") return respondAsync(getCurrencyRates(message.refresh === true), respond);
   if (message.type === "sync.set") return respondAsync(setPreferenceSync(message.enabled), respond);
-});
-
-chrome.runtime.onInstalled.addListener(async function(details) {
-  if (details.reason !== "update") return;
-  const settings = await BoostyChat.settings();
-  if (settings.updateBadge) await chrome.action.setBadgeText({text: "NEW"});
-  if (await chrome.permissions.contains({permissions: ["notifications"]})) {
-    const manifest = chrome.runtime.getManifest();
-    await chrome.notifications.create("bp-update", {
-      type: "basic",
-      iconUrl: chrome.runtime.getURL("public/icons/icon.png"),
-      title: manifest.name,
-      message: "Установлена версия " + manifest.version
-    });
-  }
-});
-
-
-chrome.notifications?.onClicked.addListener(function(notificationId) {
-  if (notificationId === "bp-update") chrome.runtime.openOptionsPage();
 });

@@ -262,5 +262,44 @@
   },
   "about_privacy": {
     "message": "Emote services never receive your message text."
+  },
+  "release_title": {
+    "message": "GitHub releases"
+  },
+  "release_check": {
+    "message": "Check now"
+  },
+  "label_autoUpdates": {
+    "message": "Check every 12 hours"
+  },
+  "release_idle": {
+    "message": "Not checked yet"
+  },
+  "release_checking": {
+    "message": "Checking GitHub…"
+  },
+  "release_available": {
+    "message": "View release $1"
+  },
+  "release_current": {
+    "message": "Up to date · $1"
+  },
+  "release_checked": {
+    "message": "Checked $1"
+  },
+  "release_missing": {
+    "message": "No public release found"
+  },
+  "release_invalid": {
+    "message": "Unrecognized release version"
+  },
+  "release_limited": {
+    "message": "GitHub limit reached. Try later."
+  },
+  "release_offline": {
+    "message": "Could not reach GitHub"
+  },
+  "release_notification": {
+    "message": "An update is available. Click to view the release on GitHub."
   }
 }

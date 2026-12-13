@@ -8,7 +8,7 @@ const BoostyChat = {
     pasteAttachments: true, pasteCommentImages: true,
     streamEmotes: true, twitchEmotes: true, messageEmotes: true, commentEmotes: true,
     postEmotes: true, profileEmotes: true, editorEmotes: true,
-    autocomplete: true, favoriteEmotes: true, updateBadge: true,
+    autocomplete: true, favoriteEmotes: true, updateBadge: true, autoUpdates: true,
     logLevel: "info",
     boosty: true, twitch: true, "7tv": true, bttv: true, ffz: true
   }),

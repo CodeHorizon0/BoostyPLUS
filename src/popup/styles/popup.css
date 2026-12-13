@@ -59,11 +59,24 @@ select, footer button, #retry-button {
   margin-top: 10px; padding: 22px 12px; text-align: center;
   background: var(--card); border: 1px solid var(--line); border-radius: 11px;
 }
-#retry-button, #refresh-button {
+#retry-button, #refresh-button, #release-check {
   background: var(--tint); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; padding: 6px 12px 8px; border: 0;
 }
 #retry-button { margin-top: 12px; }
-#retry-button:hover, #refresh-button:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+#retry-button:hover, #refresh-button:hover, #release-check:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+#release-shortcut {
+  margin: 0; padding: 3px 6px; white-space: nowrap;
+  font-weight: 650; color: var(--accent); background: var(--tint);
+}
+.release-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 0 8px; border-bottom: 1px solid var(--line);
+}
+#release-installed { float: right; font-size: 12px; font-weight: 400; }
+#release-link { display: inline-block; margin-bottom: 3px; font-weight: 600; color: var(--accent); text-underline-offset: 3px; }
+#release-status { color: var(--muted); font-size: 12px; line-height: 16px; }
+#release-check { flex: none; border-radius: 6px; }
+#release-check:disabled { opacity: .6; cursor: progress; }
 #rates-list { background: var(--card); border: 1px solid var(--line); border-radius: 11px; list-style: none; padding: 0 12px; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
 .rate-item, footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rate-item { min-height: 33px; padding-bottom: 2px; }

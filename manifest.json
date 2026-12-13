@@ -1,7 +1,7 @@
 {
   "name": "Boosty PLUS",
-  "version": "1.9.6",
-  "version_name": "1.9.6",
+  "version": "1.9.7",
+  "version_name": "1.9.7",
   "homepage_url": "https://github.com/CodeHorizon0/BoostyPLUS",
   "manifest_version": 3,
   "minimum_chrome_version": "120",
@@ -25,9 +25,11 @@
     }
   },
   "permissions": [
-    "storage"
+    "storage",
+    "alarms"
   ],
   "host_permissions": [
+    "https://api.github.com/*",
     "https://emotes.adamcy.pl/*",
     "https://api.boosty.to/*",
     "https://api.frankerfacez.com/*"
@@ -123,7 +125,7 @@
     "service_worker": "src/background/index.js"
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://emotes.adamcy.pl https://api.boosty.to https://api.frankerfacez.com; object-src 'none'; base-uri 'none'; img-src 'self'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com/repos/CodeHorizon0/BoostyPLUS/releases/latest https://emotes.adamcy.pl https://api.boosty.to https://api.frankerfacez.com; object-src 'none'; base-uri 'none'; img-src 'self'"
   },
   "optional_permissions": [
     "notifications"
