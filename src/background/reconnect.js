@@ -25,7 +25,7 @@ function prepareBoostyTab() {
   return true;
 }
 
-async function reconnectTab(tab, entry) {
+async function reconnectTab(tab, entry, pageScript) {
   if (tab.discarded || !Number.isInteger(tab.id)) return;
   const [frame] = await chrome.scripting.executeScript({
     target: {tabId:tab.id}, func:prepareBoostyTab
@@ -33,6 +33,9 @@ async function reconnectTab(tab, entry) {
   if (!frame?.result || !frame.documentId) return;
   // A navigation during the check must not inject into the next page.
   const target = {tabId:tab.id, documentIds:[frame.documentId]};
+  if (pageScript) {
+    await chrome.scripting.executeScript({target, world:"MAIN", files:pageScript.js});
+  }
   await chrome.scripting.insertCSS({target, files:entry.css});
   await chrome.scripting.executeScript({target, files:entry.js});
   Diagnostics.write("page.reconnected");
@@ -40,12 +43,14 @@ async function reconnectTab(tab, entry) {
 
 async function reconnectBoostyTabs() {
   const match = "https://boosty.to/*";
-  const entry = chrome.runtime.getManifest().content_scripts.find(function(script) {
+  const scripts = chrome.runtime.getManifest().content_scripts.filter(function(script) {
     return script.matches.includes(match);
   });
+  const entry = scripts.find(function(script) { return script.world !== "MAIN"; });
+  const pageScript = scripts.find(function(script) { return script.world === "MAIN"; });
   const tabs = await chrome.tabs.query({url:match, status:"complete"});
   await Promise.all(tabs.map(function(tab) {
-    return reconnectTab(tab, entry).catch(function() { Diagnostics.write("page.reconnectFailed"); });
+    return reconnectTab(tab, entry, pageScript).catch(function() { Diagnostics.write("page.reconnectFailed"); });
   }));
 }
 

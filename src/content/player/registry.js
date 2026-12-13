@@ -105,7 +105,7 @@ function startMediaRegistry() {
 
   const observer = new MutationObserver(onMutation);
   function onNavigation() {
-    skipMedia = /^\/app\/messages(?:\/|$)/i.test(location.pathname) || /\/streams\/only-chat\/?$/i.test(location.pathname);
+    skipMedia = BoostyChat.messages(location.pathname) || /\/streams\/(?:only-chat|video_stream\/chat)\/?$/i.test(location.pathname);
     if (skipMedia) {
       observer.disconnect();
       cancelAnimationFrame(frame);

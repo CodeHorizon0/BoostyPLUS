@@ -21,7 +21,7 @@
       Diagnostics.write(theater ? "theater.enabled" : "theater.disabled");
     }
     const header = document.getElementById("topMenu");
-    HeaderLayout.configure(header, options.uiFixes || theater);
+    HeaderLayout.configure(header, options.uiFixes, theater);
 
     releaseGalleries(options.gallery);
     const gallery = options.gallery && document.getElementById("gallery");

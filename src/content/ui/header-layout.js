@@ -33,6 +33,15 @@ const HeaderLayout = (function() {
   let width = 0;
   let frame = 0;
   let waitingForLayout = false;
+  let measureOnly = false;
+  const theaterSize = new ResizeObserver(function() {
+    if (measureOnly && menu) updateHeight();
+  });
+
+  function updateHeight() {
+    document.documentElement.style.setProperty("--bp-header-height", menu.getBoundingClientRect().height + "px");
+  }
+
   const visibility = new ResizeObserver(function() {
     if (waitingForLayout && menu?.offsetHeight) schedule();
   });
@@ -106,10 +115,13 @@ const HeaderLayout = (function() {
     if (!waitingForLayout && !frame && measured.size < selectors.length) captureParts();
   });
 
-  function configure(next, enabled) {
-    next = enabled ? next : null;
+  function configure(next, enabled, theater = false) {
+    next = enabled || theater ? next : null;
+    const sizeOnly = Boolean(next && !enabled);
     const nextShell = next?.closest('header, [role="banner"], [class*="Header-scss--module_root_"]') || next;
-    if (menu === next && shell === nextShell) return;
+    if (menu === next && shell === nextShell && sizeOnly === measureOnly) return;
+    theaterSize.disconnect();
+    measureOnly = sizeOnly;
     cancelAnimationFrame(frame);
     frame = 0;
     children.disconnect();
@@ -118,7 +130,7 @@ const HeaderLayout = (function() {
     clear();
     menu = next;
     shell = nextShell;
-    if (menu) {
+    if (menu && !measureOnly) {
       if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets.push(sheet);
       measure();
       visibility.observe(menu);
@@ -127,6 +139,10 @@ const HeaderLayout = (function() {
       Diagnostics.write("header.pinned");
     } else {
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter(function(item) { return item !== sheet; });
+      if (measureOnly) {
+        updateHeight();
+        theaterSize.observe(menu);
+      }
       Diagnostics.write("header.released");
     }
   }

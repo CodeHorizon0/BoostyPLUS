@@ -25,10 +25,17 @@ class EmoteChat {
   configure(channel, settings, force = false) {
     const providers = BoostyChat.providers.filter(function(provider) { return settings[provider]; });
     const channels = Array.from(new Set([channel, ...settings.emoteChannels].filter(Boolean)));
-    const key = JSON.stringify([channels, providers, settings.boosty, settings.favoriteEmotes, settings.owner, settings.useRecent]);
+    const key = JSON.stringify([channels, providers, settings.boosty, settings.owner, settings.useRecent]);
+    const favoritesChanged = this.settings?.favoriteEmotes !== settings.favoriteEmotes;
     this.settings = settings;
     this.channel = channel;
-    if (this.key === key && !force) return;
+    if (EmoteCompletion.active?.emotes === this && (!settings.autocomplete || this.key !== key)) {
+      EmoteCompletion.active.close();
+    }
+    if (this.key === key && !force) {
+      if (favoritesChanged) this.onUpdate();
+      return;
+    }
     this.key = key;
     const generation = ++this.version;
     clearTimeout(this.retry);

@@ -57,7 +57,11 @@ const EmoteCompletion = {
 
   choose(tools, index) {
     const {token, editor, items} = tools.completion;
-    if (!editor.isConnected) { tools.close(); return; }
+    if (!editor.isConnected || !tools.emotes.settings?.autocomplete ||
+        tools.emotes.catalog.get(items[index].name) !== items[index]) {
+      tools.close();
+      return;
+    }
     editor.focus();
     if (token.node) {
       if (!editor.contains(token.node) || token.end > token.node.length) { tools.close(); return; }
@@ -71,7 +75,7 @@ const EmoteCompletion = {
 };
 
 PageSession.listen(document, "input", function(event) {
-  if (event.isComposing || !event.target.matches?.("textarea,input,[contenteditable=true]")) return;
+  if (event.isComposing || !event.target.matches?.("textarea,input,[contenteditable=true],[contenteditable=plaintext-only]")) return;
   const tools = EmoteCompletion.owner(event.target);
   if (!tools || !EmoteCompletion.suggest(tools, event.target, true)) EmoteCompletion.active?.close();
 });

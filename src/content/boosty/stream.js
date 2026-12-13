@@ -159,7 +159,6 @@ function startBoostyStream() {
     channelSource = source;
     channel = name;
     chat.toggleAttribute("data-bc-compact", prefs.compact);
-    document.documentElement.toggleAttribute("data-bc-wide", prefs.compact);
     updateBar();
     tools.refreshMapping?.();
   }
@@ -210,7 +209,6 @@ function startBoostyStream() {
     cancelAnimationFrame(scanFrame);
     scanFrame = 0;
     detach();
-    document.documentElement.removeAttribute("data-bc-wide");
     creator = name;
     if (!name) return;
     const settings = await BoostyChat.settings({channels:true});
@@ -225,7 +223,6 @@ function startBoostyStream() {
     observer.disconnect();
     cancelAnimationFrame(scanFrame);
     detach();
-    document.documentElement.removeAttribute("data-bc-wide");
   });
   AuthorChannels.subscribe(function(owner) {
     if (routeReady && creator === owner) refresh();

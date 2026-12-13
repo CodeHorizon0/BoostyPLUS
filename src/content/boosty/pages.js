@@ -92,12 +92,12 @@ function activatePageEmotes() {
   }
 
   function detectChannel(owner) {
-    if (!prefs.autodetect) return "";
     if (direct) {
       const header = document.querySelector(dialogueHeader);
       const contact = contactOwner(header);
       const choice = AuthorChannels.binding(contact);
       if (choice) return BoostyChat.channel(choice);
+      if (!prefs.autodetect) return "";
       const saved = savedChannel(contact);
       if (saved) return saved;
       const links = header?.querySelectorAll('a[href*="twitch.tv/"]') || [];
@@ -108,6 +108,7 @@ function activatePageEmotes() {
       }
       return names.size === 1 ? names.values().next().value : "";
     }
+    if (!prefs.autodetect) return "";
     return savedChannel(owner) || (owner === pageOwner() ? AuthorLinks.detect(owner) : "");
   }
 

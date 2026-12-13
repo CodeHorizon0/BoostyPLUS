@@ -1,5 +1,26 @@
 "use strict";
 
+function preferredQuality(wrapper, quality) {
+  if (!wrapper || quality === "auto") return null;
+  const requested = Number.parseInt(quality, 10);
+  let best = null;
+  let bestHeight = 0;
+  for (const item of wrapper.querySelectorAll("li.item-quality[data-value]")) {
+    if (item.matches('[disabled], [aria-disabled="true"]')) continue;
+    const match = /^(\d{3,4})(?:p\d*)?$/i.exec(item.dataset.value);
+    if (!match) continue;
+    const height = Number(match[1]);
+    if (height === requested) return item;
+    // Prefer the closest available resolution below the requested one.
+    if (!best || (height <= requested && height > bestHeight) ||
+        (bestHeight > requested && height < bestHeight)) {
+      best = item;
+      bestHeight = height;
+    }
+  }
+  return best;
+}
+
 class BoostyPlayer {
   constructor(media, settings) {
     this.media = media;
@@ -8,7 +29,7 @@ class BoostyPlayer {
     this.bookmark = new PlaybackBookmark(media);
     const options = {signal: this.events.signal};
     media.addEventListener("loadedmetadata", this.onSource.bind(this), options);
-    media.addEventListener("durationchange", this.updateControls.bind(this), options);
+    media.addEventListener("durationchange", this.onDuration.bind(this), options);
     media.addEventListener("emptied", this.reset.bind(this), options);
     media.addEventListener("timeupdate", this.remember.bind(this, false), options);
     for (const name of ["pause", "ended"]) media.addEventListener(name, this.remember.bind(this, true), options);
@@ -25,6 +46,13 @@ class BoostyPlayer {
   reset() {
     this.qualityItem = null;
     this.bookmark.reset();
+  }
+
+  onDuration() {
+    if (this.settings.resumePlayback && !this.bookmark.ready && this.media.readyState >= 1) {
+      this.bookmark.load();
+    }
+    this.updateControls();
   }
 
   onSource() {
@@ -52,8 +80,7 @@ class BoostyPlayer {
     if (!(this.media instanceof HTMLVideoElement)) return;
     const wrapper = this.media.closest(".player-wrapper");
     const quality = this.settings.quality;
-    const choices = quality !== "auto" && wrapper ? wrapper.querySelectorAll("li.item-quality") : [];
-    const item = Array.from(choices).find(function(choice) { return choice.dataset.value === quality; }) || choices[0];
+    const item = preferredQuality(wrapper, quality);
     const choiceKey = item ? quality + "/" + item.dataset.value : null;
     if (item && this.qualityItem !== choiceKey) {
       this.qualityItem = choiceKey;

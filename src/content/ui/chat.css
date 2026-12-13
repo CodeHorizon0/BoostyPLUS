@@ -37,7 +37,6 @@ html[data-bp-fixes] :is([data-test-id="COMMON_POST_COMMENTPUBLISHER:ROOT"], [cla
 .bc-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 [data-bc-compact] [class*="ChatMessage-scss--module_text_"] { font: 13px/1.45 system-ui,sans-serif; overflow-wrap: anywhere; }
 [data-bc-compact] [class*="ChatBoxBase-scss--module_list_"] { overscroll-behavior: contain; scrollbar-width: thin; }
-html[data-bc-wide] body:not(.bp-active) [class*="Layout-scss--module_content_"]:has([class*="StreamPage-scss--module_block_"]) { width: 95%; max-width: 100%; }
 
 .bc-paste-hint:popover-open {
   position: fixed; inset: auto 0 18px; margin: auto; max-width: min(390px, 90vw);
