@@ -13,6 +13,20 @@ function pickerImage(item, large = false) {
   return image;
 }
 
+function setIcon(item, global) {
+  const icon = pickerNode("span", "set-icon");
+  if (!item) {
+    icon.textContent = "🌍";
+    return icon;
+  }
+  const image = pickerImage(item);
+  if (global) {
+    image.addEventListener("error", function() { icon.textContent = "🌍"; }, {once:true});
+  }
+  icon.append(image);
+  return icon;
+}
+
 class EmotePicker {
   constructor(tools) {
     this.tools = tools;
@@ -185,9 +199,11 @@ class EmotePicker {
     const key = this.tools.source + ":" + (group.channel ? "@" : "") + group.label;
     section.open = Boolean(this.search.value) || !this.collapsed.has(key);
     const heading = BoostyChat.element("summary");
-    const badge = pickerNode("span", "set-icon");
-    if (group.channel === "") badge.textContent = "◎";
-    else badge.append(pickerImage(items[0]));
+    const global = group.channel === "";
+    const icon = global ? group.entries.find(function(item) {
+      return item.provider === "twitch" && item.name === "EarthDay";
+    }) : items[0];
+    const badge = setIcon(icon, global);
     heading.append(badge, pickerNode("span", "set-title", group.label), pickerNode("span", "count", String(items.length)));
     const grid = pickerNode("div", "emote-grid");
     section.append(heading, grid);
@@ -204,7 +220,7 @@ class EmotePicker {
       section.open = true;
       self.list.scrollTop += section.getBoundingClientRect().top - self.list.getBoundingClientRect().top;
     }, "Перейти: " + group.label);
-    shortcut.append(badge.cloneNode(true));
+    shortcut.append(setIcon(icon, global));
     this.shortcuts.append(shortcut);
     const entry = {section, shortcut, grid, items, channel:group.channel};
     this.sections.push(entry);

@@ -2,7 +2,7 @@
 
 const BoostyChat = {
   defaults: Object.freeze({
-    switcher: true, autodetect: true, compact: true, picker: true,
+    switcher: true, autodetect: true, compact: true, copyMessages: true, picker: true,
     widescreen: false, layoutWidth: 95, theater: false, gallery: true,
     playbackControls: true, resumePlayback: false, quality: "auto", uiFixes: true,
     pasteAttachments: true, pasteCommentImages: true,

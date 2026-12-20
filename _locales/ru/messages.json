@@ -38,6 +38,18 @@
   "label_compact": {
     "message": "Компактный чат"
   },
+  "label_copyMessages": {
+    "message": "Кнопка копирования сообщений"
+  },
+  "copy_message": {
+    "message": "Скопировать сообщение"
+  },
+  "message_copied": {
+    "message": "Скопировано"
+  },
+  "copy_failed": {
+    "message": "Не удалось скопировать"
+  },
   "label_picker": {
     "message": "Палитра эмоутов"
   },

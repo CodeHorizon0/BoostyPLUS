@@ -7,6 +7,7 @@ An extension for Chrome and Edge. Click the **Boosty PLUS** icon in your browser
 ## Features
 
 - **Twitch chat on Boosty.** Switch between chats while the stream keeps playing.
+- **Copy messages.** Hover over a live Boosty or Twitch chat message and click the copy icon to copy its text and emote codes without the username or timestamp.
 - **Boosty, Twitch, 7TV, BTTV and FFZ emotes.** Choose where emote names turn into images. Streams, messages, comments, posts and profiles have separate switches.
 - **Quick entry.** Browse the picker, star your favorites or type part of a name and press Tab.
 - **Attachments.** Press Ctrl+V to paste files into direct messages or images into comments. You decide when to send them.

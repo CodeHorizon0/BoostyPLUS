@@ -44,3 +44,44 @@ html[data-bp-fixes] :is([data-test-id="COMMON_POST_COMMENTPUBLISHER:ROOT"], [cla
   border-radius: 9px; background: #222126; color: #fff; box-shadow: 0 4px 16px #0004;
   font: 500 13px/18px "Segoe UI", system-ui, sans-serif; pointer-events: none;
 }
+
+[data-bp-copy-anchor] { position: relative !important; }
+button.bp-copy {
+  all: unset;
+  position: absolute;
+  z-index: 3;
+  inset: 0 3px auto auto;
+  box-sizing: border-box;
+  width: 25px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #29292f;
+  box-shadow: 0 1px 5px #0005, inset 0 0 0 1px #ffffff20;
+  color: #eeeef2;
+  cursor: pointer;
+}
+button.bp-copy:hover, button.bp-copy:focus-visible { background: #43434b; color: white; }
+button.bp-copy:focus-visible { outline: 2px solid #ff905f; }
+button.bp-copy::before, button.bp-copy::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: translate(-2px, -2px);
+}
+button.bp-copy::after { transform: translate(2px, 2px); background: inherit; }
+button.bp-copy:is([data-state="done"], [data-state="failed"])::before { display: none; }
+button.bp-copy:is([data-state="done"], [data-state="failed"])::after {
+  content: "✓";
+  color: #80e5ad;
+  font: bold 16px/1 system-ui;
+  transform: none;
+  border: none;
+  width: auto;
+  height: auto;
+}
+button.bp-copy[data-state="failed"]::after { content: "!"; color: #ff916f; }

@@ -23,6 +23,7 @@ function makeEmoteImage(emote, enlarged = false) {
 }
 
 const renderedImages = new WeakMap();
+const renderedText = new WeakMap();
 
 function messageImage(item) {
   const image = makeEmoteImage(item);
@@ -46,6 +47,7 @@ function renderEmoteText(text, catalog, nativeLayers = null) {
   if (!parts.some(catalog.has.bind(catalog))) return null;
   const span = BoostyChat.element("span");
   span.dataset.bcRender = "";
+  renderedText.set(span, text);
   let stack = nativeLayers;
   const overlays = new Set();
   let space = "";

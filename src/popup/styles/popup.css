@@ -23,6 +23,8 @@ button, select, label:has(input[type="checkbox"]) { cursor: pointer; }
 .group h2 { padding: 9px 0 3px; font-size: 1rem; font-weight: 650; color: var(--muted); }
 label { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 label > span, .width-row output, .provider-list label { line-height: 16px; padding-bottom: 2px; }
+#panel-chat label { min-height: 28px; }
+#panel-chat .group + .group { margin-top: 8px; }
 .group > label + label { border-top: 1px solid var(--line); }
 .group > label:hover { color: var(--accent); }
 input[type="checkbox"] {

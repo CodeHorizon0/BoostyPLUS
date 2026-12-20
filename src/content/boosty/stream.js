@@ -10,6 +10,7 @@ function startBoostyStream() {
   let binding = "";
   let channel = "";
   let channelSource = "";
+  const copy = new ChatCopy(false);
   let chat = null;
   let tools = null;
   let frameBox = null;
@@ -76,6 +77,7 @@ function startBoostyStream() {
   }
 
   function updateBar() {
+    copy.attach(prefs.copyMessages && !frameBox ? chat : null);
     const enabled = frameBox ? prefs.twitchEmotes : prefs.streamEmotes;
     const canPick = enabled && prefs.picker && ["boosty", ...BoostyChat.providers].some(function(provider) { return prefs[provider]; });
     tools.boosty.hidden = !prefs.switcher;
@@ -134,6 +136,7 @@ function startBoostyStream() {
   function detach() {
     if (!tools) return;
     Diagnostics.write("stream.unmount");
+    copy.attach(null);
     resize.disconnect();
     frameBox?.remove();
     frameBox = null;

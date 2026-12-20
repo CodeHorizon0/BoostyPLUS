@@ -38,6 +38,18 @@
   "label_compact": {
     "message": "Compact chat"
   },
+  "label_copyMessages": {
+    "message": "Copy message button"
+  },
+  "copy_message": {
+    "message": "Copy message"
+  },
+  "message_copied": {
+    "message": "Copied"
+  },
+  "copy_failed": {
+    "message": "Copy failed"
+  },
   "label_picker": {
     "message": "Emote picker"
   },

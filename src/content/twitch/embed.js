@@ -12,6 +12,7 @@
   const bodySelector = '[data-a-target="chat-message-text"], .text-fragment, .seventv-message-body, .seventv-chat-message-body > .text-token, [data-a-target="chat-line-message-body"]';
   const composerSelector = '[data-a-target="chat-input"], [data-test-selector="chat-input"], .chat-input__textarea, .seventv-chat-input-textarea, .seventv-chat-input';
   const editableSelector = 'textarea, [contenteditable="true"], [contenteditable="plaintext-only"]';
+  const copy = new ChatCopy(true);
   let prefs;
   let emotes;
   let tools;
@@ -45,7 +46,9 @@
 
   function refresh() {
     frame = 0;
-    const root = prefs.twitchEmotes ? document.querySelector(".seventv-chat-list") || document.querySelector(logSelector) : null;
+    const messages = document.querySelector(".seventv-chat-list") || document.querySelector(logSelector);
+    copy.attach(prefs.copyMessages ? messages : null);
+    const root = prefs.twitchEmotes ? messages : null;
     if (emotes && emotes.root !== root) {
       emotes.destroy();
       emotes = null;
@@ -74,9 +77,10 @@
   }
 
   function schedule(records) {
-    if (frame || !prefs?.twitchEmotes) return;
-    if (emotes?.root.isConnected && (!composer || composer.isConnected) && (!tools || tools.host.isConnected) &&
-        records.every(function(record) { return emotes.root.contains(record.target); })) return;
+    if (frame || (!prefs?.twitchEmotes && !prefs?.copyMessages)) return;
+    const log = emotes?.root || copy.root;
+    if (log?.isConnected && (!composer || composer.isConnected) && (!tools || tools.host.isConnected) &&
+        records.every(function(record) { return log.contains(record.target); })) return;
     frame = requestAnimationFrame(refresh);
   }
 
@@ -95,6 +99,7 @@
     version++;
     observer.disconnect();
     cancelAnimationFrame(frame);
+    copy.attach(null);
     tools?.destroy();
     emotes?.destroy();
   });

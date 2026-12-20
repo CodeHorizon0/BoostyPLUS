@@ -39,7 +39,7 @@ const pickerStyle = BoostyPlus.css`
   .picker-results { display: grid; grid-template-columns: minmax(0, 1fr) 39px; min-height: 0; flex: 1; border-top: 1px solid #303036; }
   .set-list, .shortcuts, .pinned-channels { overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
   .set-list {
-    --tile-min: 38px; --tile-height: 40px; --tile-gap: 4px; --grid-padding: 6px;
+    --tile-min: 38px; --tile-gap: 4px; --grid-padding: 6px;
     min-height: 0; scrollbar-gutter: stable; contain: layout paint style;
   }
   .emote-set summary {
@@ -63,20 +63,21 @@ const pickerStyle = BoostyPlus.css`
   .set-rail button { padding: 0; width: 100%; height: 36px; border-radius: 0; color: #d7d7de; }
   .set-rail button[data-current] { background: #3a3434; box-shadow: inset -3px 0 #f07b43; }
   .set-rail .manage-sets { font-size: 19px; line-height: 1; flex: none; border-top: 1px solid #39393e; }
-  .emote-grid { padding: var(--grid-padding); }
+  .emote-grid { container-type: inline-size; padding: var(--grid-padding); }
   .emote-batch {
-    display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    grid-auto-rows: var(--tile-height); gap: var(--tile-gap);
-    block-size: calc(var(--rows) * (var(--tile-height) + var(--tile-gap)) - var(--tile-gap));
+    --tile-size: calc((100cqw + var(--tile-gap)) / var(--columns) - var(--tile-gap));
+    display: grid; grid-template-columns: repeat(var(--columns), var(--tile-size));
+    grid-auto-rows: var(--tile-size); gap: var(--tile-gap);
+    block-size: calc(var(--rows) * (var(--tile-size) + var(--tile-gap)) - var(--tile-gap));
     contain: layout paint style; content-visibility: auto;
   }
   .emote-batch + .emote-batch { margin-top: var(--tile-gap); }
-  .emote-cell { position: relative; min-width: 0; }
+  .emote-cell { position: relative; min-width: 0; min-height: 0; width: 100%; aspect-ratio: 1 / 1; }
   .insert-emote {
     width: 100%; height: 100%; padding: 2px; border-radius: 6px; background: #242429;
     color: #fff; font-size: 25px; line-height: 1;
   }
-  .insert-emote img { display: block; width: 100%; height: 35px; object-fit: contain; }
+  .insert-emote img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .emote-cell:hover .insert-emote, .insert-emote:focus-visible { background: #393940; box-shadow: inset 0 0 0 1px #777780; }
   .emote-cell .star {
     position: absolute; right: 0; bottom: 0; width: 17px; min-height: 17px; height: 17px; padding: 0;
